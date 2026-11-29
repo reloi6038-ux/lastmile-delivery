@@ -1,0 +1,77 @@
+/* public/assets/css/theme.css
+   Design tokens for Last Mile Delivery.
+   Single source of truth for colors, type, spacing, radii, shadows. */
+
+:root {
+  /* ---- Brand colors ---- */
+  --navy:      #101D2C;
+  --navy-2:    #1A2B3F;
+  --forest:    #147D5A;
+  --forest-2:  #0F6349;
+  --mint:      #DDF5E9;
+  --mint-2:    #EAF9F1;
+  --off-white: #F7F8F5;
+  --white:     #FFFFFF;
+
+  /* ---- Neutral palette ---- */
+  --charcoal:  #25313D;
+  --slate:     #718096;
+  --slate-2:   #A0AEC0;
+  --border:    #E5E7EB;
+  --border-2:  #D1D5DB;
+
+  /* ---- Status / semantic ---- */
+  --amber:     #E9A23B;
+  --amber-2:   #F7C66B;
+  --red:       #D9534F;
+  --red-2:     #EF7674;
+  --green:     #10B981;
+  --blue:      #3B6EA5;
+
+  /* ---- Typography ---- */
+  --font-display: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:    "SFMono-Regular", Consolas, monospace;
+
+  --fs-xs:   0.75rem;
+  --fs-sm:   0.875rem;
+  --fs-base: 1rem;
+  --fs-lg:   1.125rem;
+  --fs-xl:   1.25rem;
+  --fs-2xl:  1.5rem;
+  --fs-3xl:  1.875rem;
+  --fs-4xl:  2.25rem;
+  --fs-5xl:  3rem;
+  --fs-6xl:  3.75rem;
+
+  /* ---- Spacing ---- */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.5rem;
+  --space-6:  2rem;
+  --space-8:  3rem;
+  --space-10: 4rem;
+  --space-12: 6rem;
+  --space-16: 8rem;
+
+  /* ---- Radii ---- */
+  --radius-sm:   4px;
+  --radius:      8px;
+  --radius-lg:   12px;
+  --radius-full: 999px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgba(16, 29, 44, 0.04);
+  --shadow:    0 2px 8px rgba(16, 29, 44, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 29, 44, 0.10);
+
+  /* ---- Layout ---- */
+  --container:        1200px;
+  --container-narrow: 800px;
+
+  /* ---- Motion ---- */
+  --ease:     cubic-bezier(0.4, 0, 0.2, 1);
+  --duration: 200ms;
+}

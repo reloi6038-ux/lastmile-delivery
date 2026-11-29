@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="account">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <h1 class="vendor-page-title">Account settings</h1>
+          <p class="vendor-page-subtitle">Manage your login, notifications, and account.</p>
+
+          <div style="max-width:700px;">
+            <div class="v-card mb-4">
+              <div class="v-card-title mb-4">Account info</div>
+              <div class="detail-field"><div class="detail-label">Name</div><div class="detail-value" id="info-name">—</div></div>
+              <div class="detail-field"><div class="detail-label">Email</div><div class="detail-value" id="info-email">—</div></div>
+              <div class="detail-field"><div class="detail-label">Phone</div><div class="detail-value" id="info-phone">—</div></div>
+            </div>
+
+            <div class="v-card mb-4">
+              <div class="v-card-title mb-4">Change password</div>
+              <form id="pw-form">
+                <div class="form-group">
+                  <label class="form-label">Current password</label>
+                  <input class="form-input" id="currentPassword" type="password" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New password</label>
+                  <input class="form-input" id="newPassword" type="password" required>
+                  <div class="form-hint">Minimum 8 characters.</div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="pw-btn">Update password</button>
+              </form>
+            </div>
+
+            <div class="v-card mb-4">
+              <div class="v-card-title mb-4">Notification preferences</div>
+              <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;">
+                <input type="checkbox" id="pref-inapp"> In-app notifications
+              </label>
+              <label style="display:flex;align-items:center;gap:10px;font-size:14px;">
+                <input type="checkbox" id="pref-email"> Email notifications
+              </label>
+              <button class="btn btn-outline btn-sm mt-4" id="pref-btn">Save preferences</button>
+            </div>
+
+            <div class="v-card" style="border-left:4px solid var(--red);">
+              <div class="v-card-title mb-2" style="color:var(--red);">Danger zone</div>
+              <p style="font-size:13px;color:var(--slate);margin-bottom:16px;">Deactivating your account will log you out and prevent future logins. Delivery history is retained for audit purposes.</p>
+              <button class="btn btn-outline btn-sm" id="deactivate-btn" style="color:var(--red);border-color:var(--red);">Deactivate my account</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(function () {
+      if (!window.CURRENT_USER) return;
+      const u = window.CURRENT_USER;
+      document.getElementById("info-name").textContent = u.fullName || "—";
+      document.getElementById("info-email").textContent = u.email || "—";
+      document.getElementById("info-phone").textContent = u.phone || "—";
+      document.getElementById("pref-inapp").checked = !!(u.notificationPreferences && u.notificationPreferences.inApp);
+      document.getElementById("pref-email").checked = !!(u.notificationPreferences && u.notificationPreferences.email);
+
+      document.getElementById("pw-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("pw-btn");
+        btn.disabled = true; btn.textContent = "Updating…";
+        try {
+          await window.API.patch("/auth/change-password", {
+            currentPassword: document.getElementById("currentPassword").value,
+            newPassword: document.getElementById("newPassword").value,
+          });
+          window.UI.toast("Password updated. Please log in again.", "success");
+          setTimeout(function () { window.location.href = "/pages/login"; }, 1500);
+        } catch (err) {
+          window.UI.toast(err.message, "error");
+          btn.disabled = false; btn.textContent = "Update password";
+        }
+      });
+
+      document.getElementById("pref-btn").addEventListener("click", async function () {
+        try {
+          await window.API.patch("/users/me/notifications", {
+            inApp: document.getElementById("pref-inapp").checked,
+            email: document.getElementById("pref-email").checked,
+          });
+          window.UI.toast("Preferences saved", "success");
+        } catch (err) { window.UI.toast(err.message, "error"); }
+      });
+
+      document.getElementById("deactivate-btn").addEventListener("click", function () {
+        window.UI.modal({
+          title: "Deactivate your account?",
+          body: "You'll be logged out and won't be able to log back in. Contact support to reactivate.",
+          confirmLabel: "Deactivate",
+          danger: true,
+          onConfirm: async function () {
+            try {
+              await window.API.delete("/users/me");
+              window.UI.toast("Account deactivated", "success");
+              setTimeout(function () { window.location.href = "/"; }, 1200);
+            } catch (err) { window.UI.toast(err.message, "error"); }
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

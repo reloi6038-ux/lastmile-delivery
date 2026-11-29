@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My deliveries — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+</head>
+<body class="rider-body" data-page="deliveries">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <h1 class="rider-page-title">My deliveries</h1>
+          <p class="rider-page-subtitle">Deliveries currently assigned to you.</p>
+
+          <div class="r-data-card">
+            <div id="table-container"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.RiderUtils;
+
+      try {
+        const res = await window.API.get("/deliveries?status=assigned,accepted,picked_up,in_transit&limit=50");
+        const items = res.data;
+        const c = document.getElementById("table-container");
+        if (!items.length) {
+          c.innerHTML = '<div class="r-empty"><div class="r-empty-icon">📦</div><div class="r-empty-title">No active deliveries</div><div class="r-empty-text">When an admin assigns you a delivery, it will appear here.</div></div>';
+          return;
+        }
+        c.innerHTML = '<table class="r-data-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Pickup</th><th>Destination</th><th>Fee</th><th>Status</th><th>Assigned</th></tr></thead><tbody>' +
+          items.map(function (d) {
+            return '<tr onclick="location.href=\'/rider/delivery-details?id=' + d._id + '\'">' +
+              '<td class="mono">' + U.escape(d.trackingReference) + '</td>' +
+              '<td>' + U.escape(d.destination.recipientName) + '</td>' +
+              '<td>' + U.escape(d.pickup.area || "—") + '</td>' +
+              '<td>' + U.escape(d.destination.area || "—") + '</td>' +
+              '<td>' + U.money(d.deliveryFee) + '</td>' +
+              '<td>' + U.badge(d.status) + '</td>' +
+              '<td>' + U.timeAgo(d.statusTimestamps && d.statusTimestamps.assignedAt) + '</td>' +
+            '</tr>';
+          }).join("") +
+        '</tbody></table>';
+      } catch (err) {
+        document.getElementById("table-container").innerHTML = '<div class="r-empty"><div class="r-empty-text">' + U.escape(err.message) + '</div></div>';
+      }
+    });
+  </script>
+</body>
+</html>

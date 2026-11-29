@@ -1,0 +1,49 @@
+{
+  "name": "last-mile-delivery",
+  "version": "1.0.0",
+  "description": "Last-Mile Delivery Management Platform for Nigerian small vendors, dispatch riders, and buyers.",
+  "main": "src/server.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Kelvin Ikpeni",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed:admin": "node src/jobs/seedAdmin.js",
+    "auto:confirm": "node src/jobs/autoConfirmDeliveries.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "logistics",
+    "delivery",
+    "dispatch",
+    "vendors",
+    "riders",
+    "nigeria"
+  ],
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.11.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "csv-stringify": "^6.9.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.1",
+    "express-validator": "^7.3.2",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.11",
+    "morgan": "^1.12.1",
+    "multer": "^1.4.5-lts.2",
+    "nanoid": "^3.3.20",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

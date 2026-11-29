@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verification — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+</head>
+<body class="rider-body" data-page="verification">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <h1 class="rider-page-title">Verification</h1>
+          <p class="rider-page-subtitle">Upload your documents so our admin team can verify you.</p>
+
+          <div id="verification-banner"></div>
+
+          <div class="r-card mb-4">
+            <div class="r-card-title mb-4">Profile photo</div>
+            <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+              <div id="photo-preview" style="width:100px;height:100px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--forest);font-weight:700;background-size:cover;background-position:center;">R</div>
+              <div>
+                <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" style="display:none;">
+                <button class="btn btn-primary btn-sm" onclick="document.getElementById('photo-input').click()">Upload photo</button>
+                <div class="form-hint mt-4">JPG, PNG, or WebP. Max 5 MB. Your face should be clearly visible.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="r-card mb-4">
+            <div class="r-card-title mb-4">Verification documents</div>
+            <p style="font-size:13.5px;color:var(--slate);margin-bottom:20px;">Upload clear photos of the front of each document. Max 5 MB per file.</p>
+            <div class="doc-grid">
+              <label class="doc-card" id="doc-nin" data-type="nin">
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+                <div class="doc-icon">🆔</div>
+                <div class="doc-label">National ID (NIN)</div>
+                <div class="doc-hint">Front of your NIN slip or card</div>
+                <div class="doc-filename"></div>
+              </label>
+              <label class="doc-card" id="doc-dl" data-type="drivers_license">
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+                <div class="doc-icon">🚗</div>
+                <div class="doc-label">Driver's License</div>
+                <div class="doc-hint">Front of your license</div>
+                <div class="doc-filename"></div>
+              </label>
+              <label class="doc-card" id="doc-vr" data-type="vehicle_registration">
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+                <div class="doc-icon">📄</div>
+                <div class="doc-label">Vehicle Registration</div>
+                <div class="doc-hint">Ownership or registration papers</div>
+                <div class="doc-filename"></div>
+              </label>
+              <label class="doc-card" id="doc-other" data-type="other">
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+                <div class="doc-icon">📎</div>
+                <div class="doc-label">Other (optional)</div>
+                <div class="doc-hint">Any supporting documents</div>
+                <div class="doc-filename"></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="r-card">
+            <div class="r-card-title mb-4">Uploaded documents</div>
+            <div id="uploaded-list"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.RiderUtils;
+      const profile = window.RIDER_PROFILE;
+
+      // Banner based on verification status
+      const banner = document.getElementById("verification-banner");
+      if (profile.verificationStatus === "pending") {
+        banner.innerHTML = '<div class="rider-banner rider-banner-pending">' +
+          '<div class="rider-banner-icon">⏳</div>' +
+          '<div class="rider-banner-body"><div class="rider-banner-title">Verification pending</div>' +
+          '<div class="rider-banner-text">Your documents have been submitted. Our admin team will review them within 1–2 business days.</div></div>' +
+        '</div>';
+      } else if (profile.verificationStatus === "rejected") {
+        banner.innerHTML = '<div class="rider-banner rider-banner-rejected">' +
+          '<div class="rider-banner-icon">✕</div>' +
+          '<div class="rider-banner-body"><div class="rider-banner-title">Verification rejected</div>' +
+          '<div class="rider-banner-text">' + (profile.verificationNotes ? U.escape(profile.verificationNotes) : "Your submission was not approved. Please review and re-upload your documents.") + '</div></div>' +
+        '</div>';
+      } else if (profile.verificationStatus === "approved") {
+        banner.innerHTML = '<div class="rider-banner rider-banner-approved">' +
+          '<div class="rider-banner-icon">✓</div>' +
+          '<div class="rider-banner-body"><div class="rider-banner-title">You are verified</div>' +
+          '<div class="rider-banner-text">You can now receive delivery assignments. Update your availability to "available" to start.</div></div>' +
+        '</div>';
+      }
+
+      // Photo preview
+      if (profile.profilePhotoUrl) {
+        document.getElementById("photo-preview").style.backgroundImage = "url(" + profile.profilePhotoUrl + ")";
+        document.getElementById("photo-preview").textContent = "";
+      }
+
+      // Photo upload
+      document.getElementById("photo-input").addEventListener("change", async function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { window.UI.toast("File too large. Max 5 MB.", "error"); return; }
+
+        const preview = document.getElementById("photo-preview");
+        preview.style.backgroundImage = "url(" + URL.createObjectURL(file) + ")";
+        preview.textContent = "";
+
+        const formData = new FormData();
+        formData.append("photo", file);
+
+        try {
+          const res = await fetch("/api/v1/rider/photo", { method: "POST", body: formData, credentials: "include" });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Upload failed");
+          window.UI.toast("Photo uploaded", "success");
+        } catch (err) {
+          window.UI.toast(err.message, "error");
+        }
+      });
+
+      // Document uploads
+      document.querySelectorAll(".doc-card input[type=file]").forEach(function (input) {
+        input.addEventListener("change", async function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (file.size > 5 * 1024 * 1024) { window.UI.toast("File too large. Max 5 MB.", "error"); return; }
+
+          const card = input.closest(".doc-card");
+          const type = card.dataset.type;
+          card.classList.add("uploading");
+          card.querySelector(".doc-filename").textContent = "Uploading…";
+
+          const formData = new FormData();
+          formData.append("document", file);
+          formData.append("type", type);
+
+          try {
+            const res = await fetch("/api/v1/rider/documents", { method: "POST", body: formData, credentials: "include" });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Upload failed");
+            card.classList.add("has-file");
+            card.querySelector(".doc-filename").textContent = file.name;
+            window.UI.toast("Document uploaded", "success");
+            loadDocs();
+          } catch (err) {
+            window.UI.toast(err.message, "error");
+            card.querySelector(".doc-filename").textContent = "";
+          } finally {
+            card.classList.remove("uploading");
+          }
+        });
+      });
+
+      async function loadDocs() {
+        try {
+          const res = await window.API.get("/rider/profile");
+          const docs = res.data.riderProfile.documents || [];
+          const c = document.getElementById("uploaded-list");
+          if (!docs.length) {
+            c.innerHTML = '<div class="r-empty"><div class="r-empty-text">No documents uploaded yet.</div></div>';
+            return;
+          }
+          c.innerHTML = docs.map(function (d) {
+            const label = { nin: "National ID", drivers_license: "Driver's License", vehicle_registration: "Vehicle Registration", other: "Other" }[d.type] || d.type;
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">' +
+              '<div><div style="font-weight:600;font-size:13.5px;color:var(--navy);">' + U.escape(label) + '</div>' +
+              '<div style="font-size:11.5px;color:var(--slate);">Uploaded ' + U.timeAgo(d.uploadedAt) + '</div></div>' +
+              '<a href="' + U.escape(d.url) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">View</a>' +
+            '</div>';
+          }).join("");
+        } catch (e) {}
+      }
+
+      loadDocs();
+    });
+  </script>
+</body>
+</html>

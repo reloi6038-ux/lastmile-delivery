@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="dashboard">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <h1 class="vendor-page-title" id="welcome-title">Welcome back</h1>
+          <p class="vendor-page-subtitle">Here's what's happening with your deliveries.</p>
+
+          <div class="stat-grid" id="stat-grid">
+            <div class="stat-card"><div class="stat-card-label">Total deliveries</div><div class="stat-card-value" id="stat-total">—</div></div>
+            <div class="stat-card accent"><div class="stat-card-label">Completed</div><div class="stat-card-value" id="stat-delivered">—</div></div>
+            <div class="stat-card warn"><div class="stat-card-label">In progress</div><div class="stat-card-value" id="stat-active">—</div></div>
+            <div class="stat-card bad"><div class="stat-card-label">Failed</div><div class="stat-card-value" id="stat-failed">—</div></div>
+          </div>
+
+          <div class="v-card mb-6">
+            <div class="v-card-header">
+              <div class="v-card-title">Recent deliveries</div>
+              <a href="/vendor/deliveries" class="btn btn-ghost btn-sm">View all →</a>
+            </div>
+            <div id="recent-table-container">
+              <div class="empty-state"><div class="empty-state-text">Loading…</div></div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="v-card">
+              <div class="v-card-title mb-4">Recent activity</div>
+              <div id="activity-feed"><div class="empty-state"><div class="empty-state-text">Loading…</div></div></div>
+            </div>
+            <div class="v-card">
+              <div class="v-card-title mb-4">Quick actions</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="/vendor/create-delivery" class="btn btn-primary">+ Create a delivery</a>
+                <a href="/vendor/deliveries?status=pending" class="btn btn-outline">View pending deliveries</a>
+                <a href="/vendor/payments" class="btn btn-outline">Record a payment</a>
+                <a href="/vendor/profile" class="btn btn-outline">Update business profile</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      document.getElementById("welcome-title").textContent = "Welcome, " + (window.CURRENT_USER.fullName || "vendor");
+
+      const U = window.VendorUtils;
+
+      try {
+        const stats = (await window.API.get("/vendor/stats")).data;
+        document.getElementById("stat-total").textContent = stats.totalDeliveries || 0;
+        document.getElementById("stat-delivered").textContent = stats.byStatus.delivered || 0;
+        document.getElementById("stat-active").textContent =
+          (stats.byStatus.assigned || 0) + (stats.byStatus.accepted || 0) +
+          (stats.byStatus.picked_up || 0) + (stats.byStatus.in_transit || 0);
+        document.getElementById("stat-failed").textContent = stats.byStatus.failed || 0;
+      } catch (e) {}
+
+      try {
+        const list = (await window.API.get("/deliveries?limit=5")).data;
+        const container = document.getElementById("recent-table-container");
+        if (!list.length) {
+          container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-title">No deliveries yet</div><div class="empty-state-text">Create your first delivery to see it here.</div><a href="/vendor/create-delivery" class="btn btn-primary btn-sm">Create delivery</a></div>';
+        } else {
+          container.innerHTML = '<table class="data-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Fee</th><th>Status</th><th>Created</th></tr></thead><tbody>' +
+            list.map(function (d) {
+              return '<tr onclick="location.href=\'/vendor/delivery-details?id=' + d._id + '\'">' +
+                '<td class="mono">' + U.escape(d.trackingReference) + '</td>' +
+                '<td>' + U.escape(d.destination.recipientName) + '</td>' +
+                '<td>' + U.money(d.deliveryFee) + '</td>' +
+                '<td>' + U.badge(d.status) + '</td>' +
+                '<td>' + U.timeAgo(d.createdAt) + '</td>' +
+              '</tr>';
+            }).join("") +
+          '</tbody></table>';
+        }
+      } catch (e) {}
+
+      try {
+        const notifs = (await window.API.get("/notifications?limit=6")).data;
+        const feed = document.getElementById("activity-feed");
+        if (!notifs.length) {
+          feed.innerHTML = '<div class="empty-state"><div class="empty-state-text">No activity yet.</div></div>';
+        } else {
+          feed.innerHTML = notifs.map(function (n) {
+            return '<div class="notif-item">' +
+              '<div class="notif-icon">•</div>' +
+              '<div class="notif-body">' +
+                '<div class="notif-title">' + U.escape(n.title) + '</div>' +
+                '<div class="notif-message">' + U.escape(n.message) + '</div>' +
+                '<div class="notif-time">' + U.timeAgo(n.createdAt) + '</div>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

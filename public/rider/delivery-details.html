@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery details — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+</head>
+<body class="rider-body" data-page="deliveries">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <div id="detail-root"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.RiderUtils;
+      const id = U.qs("id");
+      const root = document.getElementById("detail-root");
+
+      if (!id) {
+        root.innerHTML = '<div class="r-empty"><div class="r-empty-icon">❓</div><div class="r-empty-title">No delivery selected</div><a href="/rider/deliveries" class="btn btn-primary btn-sm">Back to deliveries</a></div>';
+        return;
+      }
+
+      let delivery;
+      try { delivery = (await window.API.get("/deliveries/" + id)).data; }
+      catch (err) {
+        root.innerHTML = '<div class="r-empty"><div class="r-empty-text">' + U.escape(err.message) + '</div><a href="/rider/deliveries" class="btn btn-outline btn-sm">Back</a></div>';
+        return;
+      }
+
+      let timeline = [];
+      try { timeline = (await window.API.get("/deliveries/" + id + "/timeline")).data.events || []; } catch (e) {}
+
+      // Build action panel based on status
+      let actionPanel = "";
+      const status = delivery.status;
+
+      if (status === "assigned") {
+        actionPanel =
+          '<div class="action-panel">' +
+            '<div class="action-panel-title">Delivery assigned to you</div>' +
+            '<div class="action-panel-hint">Review the details and accept or reject this assignment.</div>' +
+            '<div class="action-btn-stack">' +
+              '<button class="action-btn action-btn-primary" onclick="window.__accept()"><span class="action-btn-label">Accept delivery</span><span class="action-btn-arrow">→</span></button>' +
+              '<button class="action-btn action-btn-danger" onclick="window.__showRejectForm()"><span class="action-btn-label">Reject assignment</span><span class="action-btn-arrow">→</span></button>' +
+            '</div>' +
+            '<div id="reject-form-container"></div>' +
+          '</div>';
+      } else if (status === "accepted") {
+        actionPanel =
+          '<div class="action-panel">' +
+            '<div class="action-panel-title">You accepted this delivery</div>' +
+            '<div class="action-panel-hint">Pick up the package from the vendor, then mark as picked up.</div>' +
+            '<div class="action-btn-stack">' +
+              '<button class="action-btn action-btn-primary" onclick="window.__updateStatus(\'picked_up\')"><span class="action-btn-label">Mark as picked up</span><span class="action-btn-arrow">→</span></button>' +
+              '<button class="action-btn action-btn-danger" onclick="window.__showFailForm()"><span class="action-btn-label">Mark delivery as failed</span><span class="action-btn-arrow">→</span></button>' +
+            '</div>' +
+            '<div id="fail-form-container"></div>' +
+          '</div>';
+      } else if (status === "picked_up") {
+        actionPanel =
+          '<div class="action-panel">' +
+            '<div class="action-panel-title">Package picked up</div>' +
+            '<div class="action-panel-hint">Mark as in transit when you start moving to the destination.</div>' +
+            '<div class="action-btn-stack">' +
+              '<button class="action-btn action-btn-primary" onclick="window.__updateStatus(\'in_transit\')"><span class="action-btn-label">Mark as in transit</span><span class="action-btn-arrow">→</span></button>' +
+              '<button class="action-btn action-btn-danger" onclick="window.__showFailForm()"><span class="action-btn-label">Mark delivery as failed</span><span class="action-btn-arrow">→</span></button>' +
+            '</div>' +
+            '<div id="fail-form-container"></div>' +
+          '</div>';
+      } else if (status === "in_transit") {
+        actionPanel =
+          '<div class="action-panel">' +
+            '<div class="action-panel-title">On your way to the recipient</div>' +
+            '<div class="action-panel-hint">When you arrive, ask the recipient for their 6-digit confirmation code to complete the delivery.</div>' +
+            '<div class="action-btn-stack">' +
+              '<button class="action-btn action-btn-primary" onclick="window.__showDeliveredForm()"><span class="action-btn-label">Mark as delivered</span><span class="action-btn-arrow">→</span></button>' +
+              '<button class="action-btn action-btn-danger" onclick="window.__showFailForm()"><span class="action-btn-label">Mark delivery as failed</span><span class="action-btn-arrow">→</span></button>' +
+            '</div>' +
+            '<div id="delivered-form-container"></div>' +
+            '<div id="fail-form-container"></div>' +
+          '</div>';
+      } else if (status === "delivered") {
+        actionPanel =
+          '<div class="action-panel" style="border-left:4px solid var(--green);">' +
+            '<div class="action-panel-title" style="color:var(--green);">✓ Delivery completed</div>' +
+            '<div class="action-panel-hint">This delivery was successfully completed.</div>' +
+          '</div>';
+      } else if (status === "failed") {
+        actionPanel =
+          '<div class="action-panel" style="border-left:4px solid var(--red);">' +
+            '<div class="action-panel-title" style="color:var(--red);">Delivery failed</div>' +
+            '<div class="action-panel-hint">' + (delivery.failedReason ? U.escape(delivery.failedReason) : "Recorded as failed.") + '</div>' +
+          '</div>';
+      } else if (status === "cancelled") {
+        actionPanel =
+          '<div class="action-panel" style="border-left:4px solid var(--amber);">' +
+            '<div class="action-panel-title" style="color:var(--amber);">Delivery cancelled</div>' +
+            '<div class="action-panel-hint">' + (delivery.cancelledReason ? U.escape(delivery.cancelledReason) : "This delivery was cancelled.") + '</div>' +
+          '</div>';
+      }
+
+      // Contact actions
+      const contactActions = [];
+      if (delivery.pickup && delivery.pickup.contactPhone) {
+        contactActions.push('<a href="tel:' + delivery.pickup.contactPhone + '" class="contact-btn">📞 Call vendor</a>');
+      }
+      if (delivery.destination && delivery.destination.recipientPhone && ["accepted", "picked_up", "in_transit"].includes(status)) {
+        contactActions.push('<a href="tel:' + delivery.destination.recipientPhone + '" class="contact-btn">📞 Call recipient</a>');
+      }
+
+      root.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:24px;">' +
+          '<div>' +
+            '<a href="/rider/deliveries" style="font-size:13px;color:var(--slate);margin-bottom:6px;display:inline-block;">← Back to deliveries</a>' +
+            '<h1 class="rider-page-title" style="margin-bottom:6px;">' + U.escape(delivery.trackingReference) + '</h1>' +
+            '<p class="rider-page-subtitle" style="margin-bottom:0;">' + U.badge(delivery.status) + '</p>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="detail-grid-rider">' +
+          '<div>' +
+            actionPanel +
+
+            '<div class="r-card mb-4">' +
+              '<div class="r-card-title mb-4">Pickup</div>' +
+              '<div class="detail-field"><div class="detail-label">Address</div><div class="detail-value">' + U.escape(delivery.pickup.address) + '</div></div>' +
+              (delivery.pickup.area ? '<div class="detail-field"><div class="detail-label">Area</div><div class="detail-value">' + U.escape(delivery.pickup.area) + '</div></div>' : '') +
+              (delivery.pickup.contactName ? '<div class="detail-field"><div class="detail-label">Contact</div><div class="detail-value">' + U.escape(delivery.pickup.contactName) + '</div></div>' : '') +
+              (contactActions.length ? '<div class="contact-actions">' + contactActions.join("") + '</div>' : '') +
+            '</div>' +
+
+            '<div class="r-card mb-4">' +
+              '<div class="r-card-title mb-4">Destination</div>' +
+              '<div class="detail-field"><div class="detail-label">Address</div><div class="detail-value">' + U.escape(delivery.destination.address) + '</div></div>' +
+              (delivery.destination.area ? '<div class="detail-field"><div class="detail-label">Area</div><div class="detail-value">' + U.escape(delivery.destination.area) + '</div></div>' : '') +
+              '<div class="detail-field"><div class="detail-label">Recipient</div><div class="detail-value">' + U.escape(delivery.destination.recipientName) + ' · ' + U.escape(delivery.destination.recipientPhone) + '</div></div>' +
+            '</div>' +
+
+            '<div class="r-card">' +
+              '<div class="r-card-title mb-4">Package</div>' +
+              '<div class="detail-field"><div class="detail-label">Description</div><div class="detail-value">' + U.escape(delivery.package.description) + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Category</div><div class="detail-value">' + U.escape(delivery.package.category) + '</div></div>' +
+              (delivery.package.sizeOrWeight ? '<div class="detail-field"><div class="detail-label">Size / weight</div><div class="detail-value">' + U.escape(delivery.package.sizeOrWeight) + '</div></div>' : '') +
+              (delivery.package.specialInstructions ? '<div class="detail-field"><div class="detail-label">Special instructions</div><div class="detail-value">' + U.escape(delivery.package.specialInstructions) + '</div></div>' : '') +
+            '</div>' +
+          '</div>' +
+
+          '<div>' +
+            '<div class="r-card mb-4">' +
+              '<div class="r-card-title mb-4">Fee</div>' +
+              '<div class="detail-field"><div class="detail-label">Delivery fee</div><div class="detail-value" style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--forest);">' + U.money(delivery.deliveryFee) + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Payment on arrival</div><div class="detail-value">' + (delivery.paymentOnArrival ? "Yes — collect cash on delivery" : "No — already paid") + '</div></div>' +
+            '</div>' +
+
+            '<div class="r-card">' +
+              '<div class="r-card-title mb-4">Timeline</div>' +
+              (timeline.length ?
+                '<div class="r-timeline">' + timeline.map(function (e) {
+                  return '<div class="r-timeline-item">' +
+                    '<div class="r-timeline-title">' + (e.status || "").replace(/_/g, " ") + '</div>' +
+                    '<div class="r-timeline-meta">' + U.dateTime(e.createdAt) + (e.note ? " · " + U.escape(e.note) : "") + '</div>' +
+                  '</div>';
+                }).join("") + '</div>'
+              : '<div class="r-empty"><div class="r-empty-text">No activity yet.</div></div>') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      // ---- Actions ----
+
+      window.__updateStatus = async function (action, extras) {
+        try {
+          await window.API.patch("/deliveries/" + id + "/status", Object.assign({ action: action }, extras || {}));
+          window.UI.toast("Status updated", "success");
+          setTimeout(function () { location.reload(); }, 700);
+        } catch (err) {
+          window.UI.toast(err.message, "error");
+        }
+      };
+
+      window.__accept = function () { window.__updateStatus("accept"); };
+
+      window.__showRejectForm = function () {
+        const c = document.getElementById("reject-form-container");
+        c.innerHTML =
+          '<div class="inline-form">' +
+            '<div class="inline-form-title">Reject assignment</div>' +
+            '<div class="inline-form-hint">Explain why you cannot take this delivery. The admin will reassign it.</div>' +
+            '<div class="form-group"><textarea class="form-textarea" id="reject-reason" placeholder="e.g. Vehicle issue, too far from my location…"></textarea></div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button class="btn btn-outline btn-sm" onclick="document.getElementById(\'reject-form-container\').innerHTML=\'\'">Cancel</button>' +
+              '<button class="btn btn-secondary btn-sm" onclick="window.__submitReject()">Confirm rejection</button>' +
+            '</div>' +
+          '</div>';
+      };
+
+      window.__submitReject = function () {
+        const reason = document.getElementById("reject-reason").value.trim();
+        if (reason.length < 3) { window.UI.toast("Reason must be at least 3 characters", "error"); return; }
+        window.__updateStatus("reject", { reason: reason });
+      };
+
+      window.__showFailForm = function () {
+        const c = document.getElementById("fail-form-container");
+        c.innerHTML =
+          '<div class="inline-form">' +
+            '<div class="inline-form-title">Mark delivery as failed</div>' +
+            '<div class="inline-form-hint">Explain what went wrong. This will be visible to the vendor and admin.</div>' +
+            '<div class="form-group"><textarea class="form-textarea" id="fail-reason" placeholder="e.g. Recipient not reachable after 3 calls…"></textarea></div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button class="btn btn-outline btn-sm" onclick="document.getElementById(\'fail-form-container\').innerHTML=\'\'">Cancel</button>' +
+              '<button class="btn btn-secondary btn-sm" onclick="window.__submitFail()">Confirm failure</button>' +
+            '</div>' +
+          '</div>';
+      };
+
+      window.__submitFail = function () {
+        const reason = document.getElementById("fail-reason").value.trim();
+        if (reason.length < 3) { window.UI.toast("Reason must be at least 3 characters", "error"); return; }
+        window.__updateStatus("failed", { reason: reason });
+      };
+
+      window.__showDeliveredForm = function () {
+        const c = document.getElementById("delivered-form-container");
+        c.innerHTML =
+          '<div class="inline-form">' +
+            '<div class="inline-form-title">Complete delivery</div>' +
+            '<div class="inline-form-hint">Ask the recipient for their 6-digit confirmation code. Do not enter a code you were not given.</div>' +
+            '<div class="code-input-wrap">' +
+              '<input class="code-input" id="delivery-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" autocomplete="off">' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button class="btn btn-outline btn-sm" onclick="document.getElementById(\'delivered-form-container\').innerHTML=\'\'">Cancel</button>' +
+              '<button class="btn btn-primary btn-sm" onclick="window.__submitDelivered()">Complete delivery</button>' +
+            '</div>' +
+          '</div>';
+        document.getElementById("delivery-code").focus();
+      };
+
+      window.__submitDelivered = function () {
+        const code = document.getElementById("delivery-code").value.trim();
+        if (!code || code.length < 4) { window.UI.toast("Enter the 6-digit confirmation code", "error"); return; }
+        window.__updateStatus("delivered", { code: code });
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Performance — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="rider-body" data-page="performance">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <h1 class="rider-page-title">Performance</h1>
+          <p class="rider-page-subtitle">Your delivery stats and reputation.</p>
+
+          <div class="rider-stat-grid">
+            <div class="rider-stat-card accent"><div class="rider-stat-label">Total deliveries</div><div class="rider-stat-value" id="perf-total">—</div></div>
+            <div class="rider-stat-card"><div class="rider-stat-label">Completion rate</div><div class="rider-stat-value" id="perf-rate">—</div></div>
+            <div class="rider-stat-card"><div class="rider-stat-label">Avg. rating</div><div class="rider-stat-value" id="perf-rating">—</div></div>
+            <div class="rider-stat-card"><div class="rider-stat-label">Total earnings</div><div class="rider-stat-value" id="perf-earnings">—</div></div>
+          </div>
+
+          <div class="grid grid-2 mb-6">
+            <div class="r-card">
+              <div class="r-card-title mb-4">Delivery outcomes</div>
+              <div style="height: 260px; position: relative;"><canvas id="outcomes-chart"></canvas></div>
+            </div>
+            <div class="r-card">
+              <div class="r-card-title mb-4">Monthly trend (last 6 months)</div>
+              <div style="height: 260px; position: relative;"><canvas id="trend-chart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="r-card">
+            <div class="r-card-title mb-4">Recent reviews</div>
+            <div id="reviews-container"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.RiderUtils;
+
+      let stats = null;
+      try { stats = (await window.API.get("/rider/stats")).data; } catch (e) {}
+
+      if (stats) {
+        document.getElementById("perf-total").textContent = stats.totalDeliveries || 0;
+        document.getElementById("perf-rate").textContent = (stats.completionRate || 0).toFixed(1) + "%";
+        document.getElementById("perf-rating").textContent = stats.averageRating ? stats.averageRating.toFixed(1) + " ★" : "—";
+        document.getElementById("perf-earnings").textContent = U.money(stats.totalEarnings || 0);
+
+        const ctx1 = document.getElementById("outcomes-chart");
+        if (ctx1) {
+          new Chart(ctx1, {
+            type: "doughnut",
+            data: {
+              labels: ["Delivered", "Failed", "Cancelled", "In progress"],
+              datasets: [{
+                data: [
+                  stats.byStatus.delivered || 0,
+                  stats.byStatus.failed || 0,
+                  stats.byStatus.cancelled || 0,
+                  (stats.byStatus.assigned || 0) + (stats.byStatus.accepted || 0) + (stats.byStatus.picked_up || 0) + (stats.byStatus.in_transit || 0),
+                ],
+                backgroundColor: ["#147D5A", "#D9534F", "#718096", "#E9A23B"],
+                borderWidth: 0,
+              }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom", labels: { padding: 16, font: { size: 12 } } } },
+              cutout: "65%",
+            },
+          });
+        }
+      }
+
+      try {
+        const trend = (await window.API.get("/rider/trends?months=6")).data.monthlyTrend;
+        const ctx2 = document.getElementById("trend-chart");
+        if (ctx2) {
+          new Chart(ctx2, {
+            type: "line",
+            data: {
+              labels: trend.map(function (t) { return t.month; }),
+              datasets: [
+                {
+                  label: "Created",
+                  data: trend.map(function (t) { return t.created; }),
+                  borderColor: "#101D2C",
+                  backgroundColor: "rgba(16, 29, 44, 0.08)",
+                  tension: 0.35,
+                  fill: true,
+                  borderWidth: 2,
+                },
+                {
+                  label: "Delivered",
+                  data: trend.map(function (t) { return t.delivered; }),
+                  borderColor: "#147D5A",
+                  backgroundColor: "rgba(20, 125, 90, 0.08)",
+                  tension: 0.35,
+                  fill: true,
+                  borderWidth: 2,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom" } },
+              scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            },
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const reviews = (await window.API.get("/reviews?limit=5")).data;
+        const c = document.getElementById("reviews-container");
+        if (!reviews.length) {
+          c.innerHTML = '<div class="r-empty"><div class="r-empty-text">No reviews yet. Complete deliveries to receive ratings.</div></div>';
+        } else {
+          c.innerHTML = reviews.map(function (r) {
+            return '<div style="padding:16px 0;border-bottom:1px solid var(--border);">' +
+              '<div style="color:var(--amber);font-size:16px;letter-spacing:2px;margin-bottom:6px;">' + U.stars(r.rating) + '</div>' +
+              (r.feedback ? '<p style="font-size:14px;color:var(--charcoal);margin-bottom:6px;">"' + U.escape(r.feedback) + '"</p>' : '') +
+              '<div style="font-size:12px;color:var(--slate);">' + U.timeAgo(r.createdAt) + '</div>' +
+            '</div>';
+          }).join("");
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

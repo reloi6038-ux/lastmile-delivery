@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery details — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="deliveries">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <div id="detail-container">
+            <div class="empty-state"><div class="empty-state-text">Loading…</div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.VendorUtils;
+      const id = U.qs("id");
+      const container = document.getElementById("detail-container");
+
+      if (!id) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❓</div><div class="empty-state-title">No delivery selected</div><a href="/vendor/deliveries" class="btn btn-primary btn-sm">Back to deliveries</a></div>';
+        return;
+      }
+
+      let delivery;
+      try { delivery = (await window.API.get("/deliveries/" + id)).data; }
+      catch (err) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-text">' + U.escape(err.message) + '</div><a href="/vendor/deliveries" class="btn btn-outline btn-sm">Back</a></div>';
+        return;
+      }
+
+      let timeline = [];
+      try { timeline = (await window.API.get("/deliveries/" + id + "/timeline")).data.events || []; } catch (e) {}
+
+      let confirmationCode = null;
+      if (delivery.status !== "cancelled" && delivery.status !== "pending") {
+        try { confirmationCode = (await window.API.get("/deliveries/" + id + "/recipient-code")).data.recipientConfirmationCode; } catch (e) {}
+      }
+
+      const canCancel = ["pending", "assigned", "accepted"].includes(delivery.status);
+      const canConfirm = delivery.status === "delivered" && !delivery.vendorConfirmedAt;
+      const canRecordPayment = delivery.status === "delivered";
+      const canReview = delivery.status === "delivered" && !delivery.reviewedByVendor;
+
+      container.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:24px;">' +
+          '<div>' +
+            '<a href="/vendor/deliveries" style="font-size:13px;color:var(--slate);margin-bottom:6px;display:inline-block;">← Back to deliveries</a>' +
+            '<h1 class="vendor-page-title" style="margin-bottom:6px;">' + U.escape(delivery.trackingReference) + '</h1>' +
+            '<p class="vendor-page-subtitle" style="margin-bottom:0;">' + U.badge(delivery.status) + '</p>' +
+          '</div>' +
+          '<div class="action-row">' +
+            (canCancel ? '<button class="btn btn-outline btn-sm" id="cancel-btn">Cancel</button>' : '') +
+            (canConfirm ? '<button class="btn btn-primary btn-sm" id="confirm-btn">Confirm delivery</button>' : '') +
+            (canRecordPayment ? '<button class="btn btn-outline btn-sm" id="payment-btn">Record payment</button>' : '') +
+            (canReview ? '<button class="btn btn-outline btn-sm" id="review-btn">Rate rider</button>' : '') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="detail-grid">' +
+          '<div>' +
+            '<div class="v-card mb-4">' +
+              '<div class="v-card-title mb-4">Pickup</div>' +
+              '<div class="detail-field"><div class="detail-label">Address</div><div class="detail-value">' + U.escape(delivery.pickup.address) + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Area</div><div class="detail-value">' + U.escape(delivery.pickup.area || "—") + '</div></div>' +
+              (delivery.pickup.contactName ? '<div class="detail-field"><div class="detail-label">Contact</div><div class="detail-value">' + U.escape(delivery.pickup.contactName) + (delivery.pickup.contactPhone ? " · " + U.escape(delivery.pickup.contactPhone) : "") + '</div></div>' : '') +
+            '</div>' +
+
+            '<div class="v-card mb-4">' +
+              '<div class="v-card-title mb-4">Destination</div>' +
+              '<div class="detail-field"><div class="detail-label">Address</div><div class="detail-value">' + U.escape(delivery.destination.address) + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Area</div><div class="detail-value">' + U.escape(delivery.destination.area || "—") + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Recipient</div><div class="detail-value">' + U.escape(delivery.destination.recipientName) + ' · ' + U.escape(delivery.destination.recipientPhone) + '</div></div>' +
+            '</div>' +
+
+            '<div class="v-card mb-4">' +
+              '<div class="v-card-title mb-4">Package</div>' +
+              '<div class="detail-field"><div class="detail-label">Description</div><div class="detail-value">' + U.escape(delivery.package.description) + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Category</div><div class="detail-value">' + U.escape(delivery.package.category) + '</div></div>' +
+              (delivery.package.sizeOrWeight ? '<div class="detail-field"><div class="detail-label">Size / weight</div><div class="detail-value">' + U.escape(delivery.package.sizeOrWeight) + '</div></div>' : '') +
+              (delivery.package.specialInstructions ? '<div class="detail-field"><div class="detail-label">Special instructions</div><div class="detail-value">' + U.escape(delivery.package.specialInstructions) + '</div></div>' : '') +
+            '</div>' +
+
+            (delivery.failedReason ? '<div class="v-card mb-4" style="border-left:4px solid var(--red);"><div class="detail-label">Failure reason</div><div class="detail-value">' + U.escape(delivery.failedReason) + '</div></div>' : '') +
+            (delivery.cancelledReason ? '<div class="v-card mb-4" style="border-left:4px solid var(--amber);"><div class="detail-label">Cancellation reason</div><div class="detail-value">' + U.escape(delivery.cancelledReason) + '</div></div>' : '') +
+          '</div>' +
+
+          '<div>' +
+            (confirmationCode ?
+              '<div class="v-card mb-4" style="background:var(--mint-2);border-color:var(--mint);">' +
+                '<div class="detail-label" style="color:var(--forest);">Recipient confirmation code</div>' +
+                '<div style="font-family:var(--font-mono);font-size:22px;font-weight:700;color:var(--navy);letter-spacing:0.15em;margin-top:4px;">' + U.escape(confirmationCode) + '</div>' +
+                '<p style="font-size:11.5px;color:var(--slate);margin-top:8px;">Share with your buyer. The rider needs this code to complete delivery.</p>' +
+              '</div>' : ''
+            ) +
+
+            '<div class="v-card mb-4">' +
+              '<div class="v-card-title mb-4">Fee &amp; payment</div>' +
+              '<div class="detail-field"><div class="detail-label">Delivery fee</div><div class="detail-value">' + U.money(delivery.deliveryFee) + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Payment on arrival</div><div class="detail-value">' + (delivery.paymentOnArrival ? "Yes" : "No") + '</div></div>' +
+              '<div class="detail-field"><div class="detail-label">Payment status</div><div class="detail-value">' + U.badge(delivery.paymentStatus) + '</div></div>' +
+              (delivery.vendorConfirmedAt ? '<div class="detail-field"><div class="detail-label">Confirmed</div><div class="detail-value">' + U.dateTime(delivery.vendorConfirmedAt) + '</div></div>' : '') +
+            '</div>' +
+
+            '<div class="v-card">' +
+              '<div class="v-card-title mb-4">Timeline</div>' +
+              (timeline.length ?
+                '<div class="timeline">' + timeline.map(function (e) {
+                  return '<div class="timeline-item">' +
+                    '<div class="timeline-title">' + (e.status || "").replace(/_/g, " ") + '</div>' +
+                    '<div class="timeline-meta">' + U.dateTime(e.createdAt) + (e.note ? " · " + U.escape(e.note) : "") + '</div>' +
+                  '</div>';
+                }).join("") + '</div>'
+              : '<div class="empty-state"><div class="empty-state-text">No activity yet.</div></div>') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      // Wire actions
+      const cancelBtn = document.getElementById("cancel-btn");
+      if (cancelBtn) cancelBtn.addEventListener("click", function () {
+        window.UI.modal({
+          title: "Cancel this delivery?",
+          body: "This cannot be undone. Only deliveries in pending, assigned, or accepted status can be cancelled.",
+          confirmLabel: "Yes, cancel",
+          danger: true,
+          onConfirm: async function () {
+            try {
+              await window.API.patch("/deliveries/" + id + "/cancel", { reason: "Cancelled by vendor" });
+              window.UI.toast("Delivery cancelled", "success");
+              setTimeout(function () { location.reload(); }, 800);
+            } catch (err) { window.UI.toast(err.message, "error"); }
+          }
+        });
+      });
+
+      const confirmBtn = document.getElementById("confirm-btn");
+      if (confirmBtn) confirmBtn.addEventListener("click", async function () {
+        try {
+          await window.API.patch("/deliveries/" + id + "/confirm", { notes: "" });
+          window.UI.toast("Delivery confirmed", "success");
+          setTimeout(function () { location.reload(); }, 800);
+        } catch (err) { window.UI.toast(err.message, "error"); }
+      });
+
+      const paymentBtn = document.getElementById("payment-btn");
+      if (paymentBtn) paymentBtn.addEventListener("click", function () {
+        const choice = window.prompt("Payment status: type 'paid' for paid on arrival, or 'disputed' if there's a discrepancy. Leave empty to cancel.");
+        if (!choice) return;
+        if (choice === "paid") {
+          window.API.patch("/deliveries/" + id + "/payment", { status: "paid_on_arrival", notes: "" })
+            .then(function () { window.UI.toast("Payment recorded", "success"); setTimeout(function () { location.reload(); }, 800); })
+            .catch(function (err) { window.UI.toast(err.message, "error"); });
+        } else if (choice === "disputed") {
+          const notes = window.prompt("Describe the discrepancy (min 10 characters):");
+          if (!notes || notes.trim().length < 10) { window.UI.toast("Note required for disputes", "error"); return; }
+          window.API.patch("/deliveries/" + id + "/payment", { status: "disputed", notes: notes.trim() })
+            .then(function () { window.UI.toast("Dispute raised", "info"); setTimeout(function () { location.reload(); }, 800); })
+            .catch(function (err) { window.UI.toast(err.message, "error"); });
+        }
+      });
+
+      const reviewBtn = document.getElementById("review-btn");
+      if (reviewBtn) reviewBtn.addEventListener("click", function () {
+        const ratingStr = window.prompt("Rate the rider from 1 (worst) to 5 (best):");
+        const rating = parseInt(ratingStr, 10);
+        if (!rating || rating < 1 || rating > 5) { window.UI.toast("Rating must be 1–5", "error"); return; }
+        const feedback = window.prompt("Optional feedback:") || "";
+        window.API.post("/reviews", { deliveryId: id, rating: rating, feedback: feedback })
+          .then(function () { window.UI.toast("Review submitted", "success"); setTimeout(function () { location.reload(); }, 800); })
+          .catch(function (err) { window.UI.toast(err.message, "error"); });
+      });
+    });
+  </script>
+</body>
+</html>

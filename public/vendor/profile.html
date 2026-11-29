@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business profile — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="profile">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <h1 class="vendor-page-title">Business profile</h1>
+          <p class="vendor-page-subtitle">This information appears on your deliveries and receipts.</p>
+
+          <div style="max-width:700px;">
+            <form id="profile-form" class="v-card">
+              <div class="form-group">
+                <label class="form-label">Business name <span class="req">*</span></label>
+                <input class="form-input" id="businessName" type="text" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <input class="form-input" id="businessCategory" type="text" placeholder="e.g. Fashion, Beauty, Electronics">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Social handle</label>
+                  <input class="form-input" id="socialHandle" type="text" placeholder="@yourhandle">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Business address</label>
+                <input class="form-input" id="businessAddress" type="text">
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">City</label><input class="form-input" id="city" type="text"></div>
+                <div class="form-group"><label class="form-label">State</label><input class="form-input" id="state" type="text"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default pickup address</label>
+                <input class="form-input" id="defaultPickupAddress" type="text" placeholder="Where riders should pick up from">
+                <div class="form-hint">Pre-filled when you create a new delivery.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Logo URL</label>
+                <input class="form-input" id="logoUrl" type="url" placeholder="https://…">
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" id="save-btn">Save changes</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+
+      try {
+        const p = (await window.API.get("/vendor/profile")).data;
+        document.getElementById("businessName").value = p.businessName || "";
+        document.getElementById("businessCategory").value = p.businessCategory || "";
+        document.getElementById("socialHandle").value = p.socialHandle || "";
+        document.getElementById("businessAddress").value = p.businessAddress || "";
+        document.getElementById("city").value = p.city || "";
+        document.getElementById("state").value = p.state || "";
+        document.getElementById("defaultPickupAddress").value = p.defaultPickupAddress || "";
+        document.getElementById("logoUrl").value = p.logoUrl || "";
+      } catch (err) { window.UI.toast(err.message, "error"); }
+
+      document.getElementById("profile-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("save-btn");
+        btn.disabled = true; btn.textContent = "Saving…";
+        const body = {
+          businessName: document.getElementById("businessName").value.trim(),
+          businessCategory: document.getElementById("businessCategory").value.trim(),
+          socialHandle: document.getElementById("socialHandle").value.trim(),
+          businessAddress: document.getElementById("businessAddress").value.trim(),
+          city: document.getElementById("city").value.trim(),
+          state: document.getElementById("state").value.trim(),
+          defaultPickupAddress: document.getElementById("defaultPickupAddress").value.trim(),
+          logoUrl: document.getElementById("logoUrl").value.trim(),
+        };
+        Object.keys(body).forEach(function (k) { if (!body[k]) delete body[k]; });
+        try {
+          await window.API.patch("/vendor/profile", body);
+          window.UI.toast("Profile updated", "success");
+        } catch (err) { window.UI.toast(err.message, "error"); }
+        finally { btn.disabled = false; btn.textContent = "Save changes"; }
+      });
+    });
+  </script>
+</body>
+</html>

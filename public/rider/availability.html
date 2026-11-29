@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Availability — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+</head>
+<body class="rider-body" data-page="availability">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <h1 class="rider-page-title">Availability</h1>
+          <p class="rider-page-subtitle">Control when you can receive delivery assignments.</p>
+
+          <div id="avail-banner"></div>
+          <div class="availability-card" id="avail-card">
+            <div class="availability-status" id="avail-status">—</div>
+            <p class="availability-desc" id="avail-desc"></p>
+            <div id="avail-action"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const profile = window.RIDER_PROFILE;
+      const banner = document.getElementById("avail-banner");
+      const statusEl = document.getElementById("avail-status");
+      const descEl = document.getElementById("avail-desc");
+      const actionEl = document.getElementById("avail-action");
+
+      statusEl.className = "availability-status " + profile.availability;
+      statusEl.textContent = (profile.availability || "").replace(/_/g, " ");
+
+      if (profile.verificationStatus !== "approved") {
+        banner.innerHTML = '<div class="rider-banner rider-banner-pending">' +
+          '<div class="rider-banner-icon">🔒</div>' +
+          '<div class="rider-banner-body"><div class="rider-banner-title">Verification required</div>' +
+          '<div class="rider-banner-text">You cannot set availability until your account is approved. <a href="/rider/verification">Manage documents →</a></div></div>' +
+        '</div>';
+        descEl.textContent = "Once you're verified, you'll be able to toggle your availability to receive assignments.";
+        actionEl.innerHTML = "";
+        return;
+      }
+
+      if (profile.availability === "available") {
+        descEl.textContent = "You are currently available. Admin can assign you new deliveries. Set yourself unavailable if you need a break.";
+        actionEl.innerHTML = '<button class="btn btn-outline" onclick="window.__setAvailability(\'unavailable\')">Set unavailable</button>';
+      } else if (profile.availability === "unavailable") {
+        descEl.textContent = "You are currently unavailable. You will not receive new delivery assignments until you set yourself available.";
+        actionEl.innerHTML = '<button class="btn btn-primary" onclick="window.__setAvailability(\'available\')">Set available</button>';
+      } else if (profile.availability === "on_delivery") {
+        descEl.textContent = "You have an active delivery. Complete it before changing availability.";
+        actionEl.innerHTML = '<a href="/rider/deliveries" class="btn btn-outline">View my deliveries</a>';
+      }
+
+      window.__setAvailability = async function (value) {
+        try {
+          await window.API.patch("/rider/availability", { availability: value });
+          window.UI.toast("Availability updated", "success");
+          setTimeout(function () { location.reload(); }, 700);
+        } catch (err) {
+          window.UI.toast(err.message, "error");
+        }
+      };
+    });
+  </script>
+</body>
+</html>

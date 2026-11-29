@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payments — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="payments">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <h1 class="vendor-page-title">Payment records</h1>
+          <p class="vendor-page-subtitle">Delivered orders and their manual payment confirmations.</p>
+
+          <div class="filter-bar">
+            <select class="form-select" id="filter-payment" style="max-width:220px;">
+              <option value="">All payment statuses</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="paid_on_arrival">Paid on arrival</option>
+              <option value="disputed">Disputed</option>
+            </select>
+          </div>
+
+          <div class="data-card">
+            <div id="table-container"><div class="empty-state"><div class="empty-state-text">Loading…</div></div></div>
+          </div>
+
+          <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px;"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.VendorUtils;
+      let currentPage = 1;
+      const limit = 20;
+
+      async function load() {
+        const paymentStatus = document.getElementById("filter-payment").value;
+        const params = new URLSearchParams({ page: currentPage, limit });
+        if (paymentStatus) params.set("paymentStatus", paymentStatus);
+
+        try {
+          const res = await window.API.get("/vendor/payments?" + params.toString());
+          render(res.data, res.meta);
+        } catch (err) { window.UI.toast(err.message, "error"); }
+      }
+
+      function render(items, meta) {
+        const c = document.getElementById("table-container");
+        if (!items.length) {
+          c.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💰</div><div class="empty-state-title">No payment records</div><div class="empty-state-text">Delivered orders will appear here.</div></div>';
+          document.getElementById("pagination").innerHTML = "";
+          return;
+        }
+        c.innerHTML = '<table class="data-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Fee</th><th>Payment</th><th>Delivered</th><th>Confirmed</th></tr></thead><tbody>' +
+          items.map(function (d) {
+            return '<tr onclick="location.href=\'/vendor/delivery-details?id=' + d._id + '\'">' +
+              '<td class="mono">' + U.escape(d.trackingReference) + '</td>' +
+              '<td>' + U.escape(d.destination.recipientName) + '</td>' +
+              '<td>' + U.money(d.deliveryFee) + '</td>' +
+              '<td>' + U.badge(d.paymentStatus) + '</td>' +
+              '<td>' + U.date(d.statusTimestamps.deliveredAt) + '</td>' +
+              '<td>' + (d.vendorConfirmedAt ? '<span style="color:var(--green);font-weight:600;">✓ Yes</span>' : '<span style="color:var(--slate);">No</span>') + '</td>' +
+            '</tr>';
+          }).join("") +
+        '</tbody></table>';
+
+        const pag = document.getElementById("pagination");
+        if (meta.totalPages <= 1) { pag.innerHTML = ""; return; }
+        let html = '';
+        if (meta.hasPrevPage) html += '<button class="btn btn-outline btn-sm" onclick="window.__prevPage()">← Previous</button>';
+        html += '<span style="padding:8px 16px;color:var(--slate);font-size:13px;">Page ' + meta.page + ' of ' + meta.totalPages + '</span>';
+        if (meta.hasNextPage) html += '<button class="btn btn-outline btn-sm" onclick="window.__nextPage()">Next →</button>';
+        pag.innerHTML = html;
+      }
+
+      window.__prevPage = function () { if (currentPage > 1) { currentPage--; load(); } };
+      window.__nextPage = function () { currentPage++; load(); };
+
+      document.getElementById("filter-payment").addEventListener("change", function () { currentPage = 1; load(); });
+      load();
+    });
+  </script>
+</body>
+</html>

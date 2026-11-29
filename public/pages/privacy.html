@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Last Mile Delivery</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <span class="section-eyebrow">Legal</span>
+        <h1>Privacy Policy</h1>
+        <p>Last updated: <span id="last-updated"></span></p>
+      </div>
+    </div>
+
+    <article class="prose">
+      <p>Last Mile Delivery ("we", "our", "the platform") takes your privacy seriously. This policy describes what we collect, why we collect it, and how we handle it.</p>
+
+      <h2>1. Information we collect</h2>
+      <p>We collect information you provide directly:</p>
+      <ul>
+        <li><strong>Account data:</strong> full name, email, phone number, password (hashed).</li>
+        <li><strong>Vendor business data:</strong> business name, category, address, social handles.</li>
+        <li><strong>Rider verification data:</strong> government ID, vehicle registration, profile photo.</li>
+        <li><strong>Delivery data:</strong> pickup/destination addresses, recipient name and phone, package description, delivery fee.</li>
+      </ul>
+
+      <h2>2. How we use your data</h2>
+      <ul>
+        <li>To authenticate you and protect your account.</li>
+        <li>To match deliveries with available verified riders.</li>
+        <li>To generate public tracking pages (with sensitive fields redacted).</li>
+        <li>To enable vendor-confirmed reviews of riders.</li>
+        <li>To resolve disputes and enforce platform rules.</li>
+      </ul>
+
+      <h2>3. What appears on the public tracking page</h2>
+      <p>Buyers tracking their delivery can see: the current status, the pickup and destination areas (NOT full addresses), the package category, and the delivery timeline. They cannot see: full addresses, phone numbers, recipient names, vendor identity, rider identity, or the confirmation code.</p>
+
+      <h2>4. Data retention</h2>
+      <p>Delivery records are retained for 12 months for accountability and dispute resolution. Rider verification documents are retained for as long as the rider account is active, plus 6 months. Account deletion removes your account data but retains delivery history anonymized for audit purposes.</p>
+
+      <h2>5. Sharing</h2>
+      <p>We do not sell your data. We share it only with: (a) the specific rider assigned to your delivery, for the duration of that delivery; (b) our Cloudinary storage provider for uploaded documents; (c) our database provider (MongoDB Atlas) for storage. All third parties are contractually bound to confidentiality.</p>
+
+      <h2>6. Security</h2>
+      <p>Passwords are hashed with bcrypt (cost factor 12). Sessions use HTTP-only, secure cookies. All API endpoints enforce role-based authorization. Sensitive fields are stripped from API responses using explicit allowlists.</p>
+
+      <h2>7. Your rights</h2>
+      <p>You can: update your profile at any time, deactivate your account, request a copy of your data, request deletion of your account and data. Email <a href="mailto:privacy@lastmile.local">privacy@lastmile.local</a> for any of these requests.</p>
+
+      <h2>8. Contact</h2>
+      <p>Questions about this policy: <a href="mailto:privacy@lastmile.local">privacy@lastmile.local</a>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="/shared/partials.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/public.js"></script>
+  <script>document.getElementById('last-updated').textContent = new Date().toLocaleDateString('en-NG', { year:'numeric', month:'long', day:'numeric' });</script>
+</body>
+</html>

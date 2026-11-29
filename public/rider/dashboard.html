@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+</head>
+<body class="rider-body" data-page="dashboard">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <h1 class="rider-page-title" id="welcome-title">Welcome back</h1>
+          <p class="rider-page-subtitle">Your delivery dashboard.</p>
+
+          <div id="banners"></div>
+          <div id="current-delivery"></div>
+
+          <div class="rider-stat-grid">
+            <div class="rider-stat-card accent"><div class="rider-stat-label">Total deliveries</div><div class="rider-stat-value" id="stat-total">—</div></div>
+            <div class="rider-stat-card"><div class="rider-stat-label">Completed</div><div class="rider-stat-value" id="stat-completed">—</div></div>
+            <div class="rider-stat-card warn"><div class="rider-stat-label">Active</div><div class="rider-stat-value" id="stat-active">—</div></div>
+            <div class="rider-stat-card"><div class="rider-stat-label">Avg. rating</div><div class="rider-stat-value" id="stat-rating">—</div></div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="r-card">
+              <div class="r-card-header">
+                <div class="r-card-title">Recent activity</div>
+                <a href="/rider/notifications" class="btn btn-ghost btn-sm">View all →</a>
+              </div>
+              <div id="activity-feed"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+            </div>
+            <div class="r-card">
+              <div class="r-card-title mb-4">Quick actions</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="/rider/deliveries" class="btn btn-primary">View my deliveries</a>
+                <a href="/rider/availability" class="btn btn-outline">Update availability</a>
+                <a href="/rider/verification" class="btn btn-outline">Manage verification</a>
+                <a href="/rider/performance" class="btn btn-outline">View performance</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.RiderUtils;
+      const profile = window.RIDER_PROFILE;
+      document.getElementById("welcome-title").textContent = "Welcome, " + (window.CURRENT_USER.fullName || "rider");
+
+      // Banners
+      const banners = document.getElementById("banners");
+      if (profile.verificationStatus === "pending") {
+        banners.innerHTML = '<div class="rider-banner rider-banner-pending">' +
+          '<div class="rider-banner-icon">⏳</div>' +
+          '<div class="rider-banner-body">' +
+            '<div class="rider-banner-title">Verification pending</div>' +
+            '<div class="rider-banner-text">Your documents are being reviewed. You cannot receive delivery assignments until approved (usually 1–2 business days).</div>' +
+            '<div class="rider-banner-actions"><a href="/rider/verification" class="btn btn-outline btn-sm">Manage documents</a></div>' +
+          '</div>' +
+        '</div>';
+      } else if (profile.verificationStatus === "rejected") {
+        banners.innerHTML = '<div class="rider-banner rider-banner-rejected">' +
+          '<div class="rider-banner-icon">✕</div>' +
+          '<div class="rider-banner-body">' +
+            '<div class="rider-banner-title">Verification rejected</div>' +
+            '<div class="rider-banner-text">' + (profile.verificationNotes ? U.escape(profile.verificationNotes) : "Your submission was not approved. Update your documents and reapply.") + '</div>' +
+            '<div class="rider-banner-actions"><a href="/rider/verification" class="btn btn-outline btn-sm">Update documents</a></div>' +
+          '</div>' +
+        '</div>';
+      } else if (profile.verificationStatus === "approved" && !profile.availability === "available") {
+        // handled by current delivery
+      }
+
+      // Current delivery
+      try {
+        const res = await window.API.get("/deliveries?status=assigned,accepted,picked_up,in_transit&limit=1");
+        const active = res.data[0];
+        if (active) {
+          const dest = active.destination;
+          document.getElementById("current-delivery").innerHTML =
+            '<div class="current-delivery-card">' +
+              '<div class="current-delivery-eyebrow">Current delivery</div>' +
+              '<div class="current-delivery-ref">' + U.escape(active.trackingReference) + '</div>' +
+              '<div class="current-delivery-title">' + U.escape(dest.recipientName) + '</div>' +
+              '<div class="current-delivery-dest">' + U.escape(dest.area || dest.address) + '</div>' +
+              '<div class="current-delivery-status">' + active.status.replace(/_/g, " ") + '</div>' +
+              '<div><a href="/rider/delivery-details?id=' + active._id + '" class="btn btn-sm">View delivery →</a></div>' +
+            '</div>';
+        }
+      } catch (e) {}
+
+      // Stats
+      try {
+        const s = (await window.API.get("/rider/stats")).data;
+        document.getElementById("stat-total").textContent = s.totalDeliveries || 0;
+        document.getElementById("stat-completed").textContent = s.completed || 0;
+        document.getElementById("stat-active").textContent =
+          (s.byStatus.assigned || 0) + (s.byStatus.accepted || 0) +
+          (s.byStatus.picked_up || 0) + (s.byStatus.in_transit || 0);
+        document.getElementById("stat-rating").textContent = s.averageRating ? s.averageRating.toFixed(1) : "—";
+      } catch (e) {}
+
+      // Activity
+      try {
+        const notifs = (await window.API.get("/notifications?limit=6")).data;
+        const feed = document.getElementById("activity-feed");
+        if (!notifs.length) {
+          feed.innerHTML = '<div class="r-empty"><div class="r-empty-text">No activity yet.</div></div>';
+        } else {
+          feed.innerHTML = notifs.map(function (n) {
+            return '<div class="r-notif-item">' +
+              '<div class="r-notif-icon">•</div>' +
+              '<div class="r-notif-body">' +
+                '<div class="r-notif-title">' + U.escape(n.title) + '</div>' +
+                '<div class="r-notif-message">' + U.escape(n.message) + '</div>' +
+                '<div class="r-notif-time">' + U.timeAgo(n.createdAt) + '</div>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

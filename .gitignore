@@ -1,0 +1,35 @@
+# ---------- Node ----------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------- Environment ----------
+.env
+.env.local
+.env.*.local
+
+# ---------- Build / Logs ----------
+dist/
+build/
+logs/
+*.log
+*.log.*
+
+# ---------- Uploads (local dev only; production uses Cloudinary) ----------
+uploads/
+tmp/
+public/uploads/
+
+# ---------- OS / Editor ----------
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# ---------- Test / Coverage ----------
+coverage/
+.nyc_output/

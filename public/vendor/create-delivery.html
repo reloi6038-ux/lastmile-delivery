@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create delivery — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="create">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <h1 class="vendor-page-title">Create a delivery</h1>
+          <p class="vendor-page-subtitle">Fill in the details below. You'll get a tracking reference and a confirmation code for your buyer.</p>
+
+          <div id="form-wrap" style="max-width:800px;">
+            <form id="create-form">
+              <div class="v-card mb-4">
+                <div class="v-card-title mb-4">Pickup</div>
+                <div class="form-group">
+                  <label class="form-label">Pickup address <span class="req">*</span></label>
+                  <input class="form-input" id="pickup-address" type="text" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Area</label><input class="form-input" id="pickup-area" type="text"></div>
+                  <div class="form-group"><label class="form-label">Contact name</label><input class="form-input" id="pickup-contact" type="text"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Contact phone</label><input class="form-input" id="pickup-phone" type="tel" placeholder="+2348012345678"></div>
+              </div>
+
+              <div class="v-card mb-4">
+                <div class="v-card-title mb-4">Destination</div>
+                <div class="form-group">
+                  <label class="form-label">Destination address <span class="req">*</span></label>
+                  <input class="form-input" id="dest-address" type="text" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Area</label><input class="form-input" id="dest-area" type="text"></div>
+                  <div class="form-group"><label class="form-label">Recipient name <span class="req">*</span></label><input class="form-input" id="dest-name" type="text" required></div>
+                </div>
+                <div class="form-group"><label class="form-label">Recipient phone <span class="req">*</span></label><input class="form-input" id="dest-phone" type="tel" placeholder="+2347011122334" required></div>
+              </div>
+
+              <div class="v-card mb-4">
+                <div class="v-card-title mb-4">Package</div>
+                <div class="form-group">
+                  <label class="form-label">Description <span class="req">*</span></label>
+                  <input class="form-input" id="pkg-desc" type="text" placeholder="e.g. Two dresses in a garment bag" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Category <span class="req">*</span></label>
+                    <select class="form-select" id="pkg-category" required>
+                      <option value="">Select</option>
+                      <option value="documents">Documents</option>
+                      <option value="clothing">Clothing</option>
+                      <option value="food">Food</option>
+                      <option value="electronics">Electronics</option>
+                      <option value="cosmetics">Cosmetics</option>
+                      <option value="fragile">Fragile</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="form-label">Size or weight</label><input class="form-input" id="pkg-size" type="text" placeholder="e.g. 2 kg"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Special instructions</label><textarea class="form-textarea" id="pkg-notes" placeholder="Fragile items, handle with care, etc."></textarea></div>
+              </div>
+
+              <div class="v-card mb-4">
+                <div class="v-card-title mb-4">Fee and payment</div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Delivery fee (₦) <span class="req">*</span></label>
+                    <input class="form-input" id="delivery-fee" type="number" min="0" step="50" value="1500" required>
+                    <div class="form-hint">Typical: ₦800–₦3,500 within Lagos</div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Payment on arrival</label>
+                    <select class="form-select" id="payment-on-arrival">
+                      <option value="true">Yes — buyer pays on delivery</option>
+                      <option value="false">No — already paid</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">Create delivery</button>
+                <a href="/vendor/deliveries" class="btn btn-ghost btn-lg">Cancel</a>
+              </div>
+            </form>
+          </div>
+
+          <div id="success-wrap" class="hidden" style="max-width:700px;">
+            <div class="v-card">
+              <div style="text-align:center;margin-bottom:20px;">
+                <div style="font-size:48px;margin-bottom:12px;">✓</div>
+                <h2 class="vendor-page-title" style="margin-bottom:6px;">Delivery created</h2>
+                <p style="color:var(--slate);font-size:14px;">Save these two values — you'll need them.</p>
+              </div>
+
+              <div class="success-code">
+                <div class="success-code-label">Tracking reference</div>
+                <div class="success-code-value" id="success-ref">—</div>
+              </div>
+
+              <div class="success-code" style="background:#FEF3C7;border-color:var(--amber);">
+                <div class="success-code-label" style="color:#92400E;">Recipient confirmation code</div>
+                <div class="success-code-value" id="success-code">—</div>
+                <p style="font-size:12px;color:#92400E;margin-top:8px;">Give this code to your buyer. The rider will ask for it on delivery.</p>
+              </div>
+
+              <div class="action-row" style="justify-content:center;margin-top:20px;">
+                <a href="/vendor/delivery-details" id="view-delivery-btn" class="btn btn-primary">View delivery</a>
+                <button class="btn btn-outline" onclick="location.reload()">Create another</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(function () {
+      if (!window.CURRENT_USER) return;
+
+      // Prefill pickup from profile
+      if (window.VENDOR_PROFILE && window.VENDOR_PROFILE.defaultPickupAddress) {
+        document.getElementById("pickup-address").value = window.VENDOR_PROFILE.defaultPickupAddress;
+        document.getElementById("pickup-area").value = window.VENDOR_PROFILE.city || "";
+      }
+
+      const form = document.getElementById("create-form");
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("submit-btn");
+        btn.disabled = true; btn.textContent = "Creating…";
+
+        const body = {
+          pickup: {
+            address: document.getElementById("pickup-address").value.trim(),
+            area: document.getElementById("pickup-area").value.trim(),
+            contactName: document.getElementById("pickup-contact").value.trim(),
+            contactPhone: document.getElementById("pickup-phone").value.trim(),
+          },
+          destination: {
+            address: document.getElementById("dest-address").value.trim(),
+            area: document.getElementById("dest-area").value.trim(),
+            recipientName: document.getElementById("dest-name").value.trim(),
+            recipientPhone: document.getElementById("dest-phone").value.trim(),
+          },
+          package: {
+            description: document.getElementById("pkg-desc").value.trim(),
+            category: document.getElementById("pkg-category").value,
+            sizeOrWeight: document.getElementById("pkg-size").value.trim(),
+            specialInstructions: document.getElementById("pkg-notes").value.trim(),
+          },
+          deliveryFee: parseFloat(document.getElementById("delivery-fee").value),
+          paymentOnArrival: document.getElementById("payment-on-arrival").value === "true",
+        };
+
+        try {
+          const res = await window.API.post("/deliveries", body);
+          const delivery = res.data;
+          const codeRes = await window.API.get("/deliveries/" + delivery._id + "/recipient-code");
+
+          document.getElementById("form-wrap").classList.add("hidden");
+          document.getElementById("success-wrap").classList.remove("hidden");
+          document.getElementById("success-ref").textContent = delivery.trackingReference;
+          document.getElementById("success-code").textContent = codeRes.data.recipientConfirmationCode;
+          document.getElementById("view-delivery-btn").href = "/vendor/delivery-details?id=" + delivery._id;
+        } catch (err) {
+          window.UI.toast(err.message, "error");
+          btn.disabled = false; btn.textContent = "Create delivery";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

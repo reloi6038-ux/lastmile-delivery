@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications — Vendor Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/vendor/vendor.css">
+</head>
+<body class="vendor-body" data-page="notifications">
+  <div class="vendor-app">
+    <aside class="vendor-sidebar" id="vendor-sidebar"></aside>
+    <div class="vendor-body-wrap">
+      <header class="vendor-topbar" id="vendor-topbar"></header>
+      <main class="vendor-content">
+        <div class="vendor-content-inner">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+            <div>
+              <h1 class="vendor-page-title">Notifications</h1>
+              <p class="vendor-page-subtitle" style="margin-bottom:0;">Updates about your deliveries.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="mark-all-btn">Mark all as read</button>
+          </div>
+
+          <div class="v-card" style="padding:8px;">
+            <div id="notif-container"><div class="empty-state"><div class="empty-state-text">Loading…</div></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/vendor/vendor-shared.js"></script>
+  <script>
+    window.VENDOR_READY.then(function () {
+      if (!window.CURRENT_USER) return;
+      const U = window.VendorUtils;
+      const c = document.getElementById("notif-container");
+
+      async function load() {
+        try {
+          const res = await window.API.get("/notifications?limit=50");
+          const items = res.data;
+          if (!items.length) {
+            c.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔔</div><div class="empty-state-title">All caught up</div><div class="empty-state-text">You have no notifications yet.</div></div>';
+            return;
+          }
+          c.innerHTML = '<div class="notif-list">' + items.map(function (n) {
+            return '<div class="notif-item' + (n.isRead ? "" : " unread") + '" data-id="' + n._id + '">' +
+              '<div class="notif-icon">•</div>' +
+              '<div class="notif-body">' +
+                '<div class="notif-title">' + U.escape(n.title) + '</div>' +
+                '<div class="notif-message">' + U.escape(n.message) + '</div>' +
+                '<div class="notif-time">' + U.timeAgo(n.createdAt) + '</div>' +
+              '</div>' +
+            '</div>';
+          }).join("") + '</div>';
+
+          c.querySelectorAll(".notif-item.unread").forEach(function (el) {
+            el.addEventListener("click", async function () {
+              const id = el.dataset.id;
+              try { await window.API.patch("/notifications/" + id + "/read"); el.classList.remove("unread"); }
+              catch (e) {}
+            });
+          });
+        } catch (err) {
+          c.innerHTML = '<div class="empty-state"><div class="empty-state-text">' + U.escape(err.message) + '</div></div>';
+        }
+      }
+
+      document.getElementById("mark-all-btn").addEventListener("click", async function () {
+        try {
+          await window.API.patch("/notifications/read-all");
+          window.UI.toast("All marked as read", "success");
+          load();
+        } catch (err) { window.UI.toast(err.message, "error"); }
+      });
+
+      load();
+    });
+  </script>
+</body>
+</html>

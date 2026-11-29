@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — Rider Dashboard</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/rider/rider.css">
+</head>
+<body class="rider-body" data-page="profile">
+  <div class="rider-app">
+    <aside class="rider-sidebar" id="rider-sidebar"></aside>
+    <div class="rider-body-wrap">
+      <header class="rider-topbar" id="rider-topbar"></header>
+      <main class="rider-content">
+        <div class="rider-content-inner">
+          <h1 class="rider-page-title">Profile</h1>
+          <p class="rider-page-subtitle">Your personal and vehicle information.</p>
+
+          <div style="max-width:700px;">
+            <div class="r-card mb-4">
+              <div class="r-card-title mb-4">Personal info</div>
+              <div class="detail-field"><div class="detail-label">Name</div><div class="detail-value" id="info-name">—</div></div>
+              <div class="detail-field"><div class="detail-label">Email</div><div class="detail-value" id="info-email">—</div></div>
+              <div class="detail-field"><div class="detail-label">Phone</div><div class="detail-value" id="info-phone">—</div></div>
+            </div>
+
+            <form class="r-card" id="profile-form">
+              <div class="r-card-title mb-4">Vehicle &amp; service area</div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Vehicle type</label>
+                  <input class="form-input" id="vehicle-type" type="text" placeholder="e.g. Motorcycle, Bicycle, Car">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Vehicle model</label>
+                  <input class="form-input" id="vehicle-model" type="text" placeholder="e.g. Bajaj Boxer">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Registration number</label>
+                <input class="form-input" id="vehicle-registration" type="text" placeholder="e.g. KJA-123-XY">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Service area</label>
+                <input class="form-input" id="service-area" type="text" placeholder="e.g. Ikeja, Yaba, Surulere">
+                <div class="form-hint">Areas where you can reliably accept deliveries.</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="save-btn">Save changes</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/rider/rider-shared.js"></script>
+  <script>
+    window.RIDER_READY.then(async function () {
+      if (!window.CURRENT_USER) return;
+      const u = window.CURRENT_USER;
+      const p = window.RIDER_PROFILE;
+
+      document.getElementById("info-name").textContent = u.fullName || "—";
+      document.getElementById("info-email").textContent = u.email || "—";
+      document.getElementById("info-phone").textContent = u.phone || "—";
+
+      document.getElementById("vehicle-type").value = (p.vehicle && p.vehicle.type) || "";
+      document.getElementById("vehicle-model").value = (p.vehicle && p.vehicle.model) || "";
+      document.getElementById("vehicle-registration").value = (p.vehicle && p.vehicle.registrationNumber) || "";
+      document.getElementById("service-area").value = p.serviceArea || "";
+
+      document.getElementById("profile-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("save-btn");
+        btn.disabled = true; btn.textContent = "Saving…";
+        const body = {
+          serviceArea: document.getElementById("service-area").value.trim(),
+          vehicle: {
+            type: document.getElementById("vehicle-type").value.trim(),
+            model: document.getElementById("vehicle-model").value.trim(),
+            registrationNumber: document.getElementById("vehicle-registration").value.trim(),
+          },
+        };
+        try {
+          await window.API.patch("/rider/profile", body);
+          window.UI.toast("Profile updated", "success");
+        } catch (err) { window.UI.toast(err.message, "error"); }
+        finally { btn.disabled = false; btn.textContent = "Save changes"; }
+      });
+    });
+  </script>
+</body>
+</html>
