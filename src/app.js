@@ -1,6 +1,5 @@
 // src/app.js
 // Builds the Express application. Does NOT call listen().
-// Phase 5: imports consolidated config from src/config/index.js.
 
 const path = require("path");
 const express = require("express");
@@ -20,23 +19,48 @@ const app = express();
 
 app.set("trust proxy", 1);
 
+// Security headers. In production, CSP is enabled with directives that match
+// exactly what the frontend loads: Google Fonts, Unsplash, Pravatar, Cloudinary,
+// inline scripts, and inline event handlers.
 app.use(
   helmet({
     contentSecurityPolicy: env.isProduction
       ? {
           directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'"],
-            imgSrc: ["'self'", "data:", "https://res.cloudinary.com"],
+            scriptSrc: [
+              "'self'",
+              "'unsafe-inline'", // inline <script> blocks on every HTML page
+            ],
+            scriptSrcAttr: [
+              "'unsafe-inline'", // inline onclick/onchange handlers
+            ],
+            styleSrc: [
+              "'self'",
+              "'unsafe-inline'", // inline <style> blocks and style="" attributes
+              "https://fonts.googleapis.com",
+            ],
+            imgSrc: [
+              "'self'",
+              "data:",
+              "https://res.cloudinary.com",   // rider document uploads
+              "https://images.unsplash.com",  // hero photo
+              "https://i.pravatar.cc",        // avatar stack
+            ],
             connectSrc: ["'self'"],
-            fontSrc: ["'self'", "https://fonts.gstatic.com"],
+            fontSrc: [
+              "'self'",
+              "https://fonts.gstatic.com",    // actual font files
+            ],
             objectSrc: ["'none'"],
             frameAncestors: ["'none'"],
+            baseUri: ["'self'"],
+            formAction: ["'self'"],
           },
         }
       : false,
     crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
   })
 );
 
