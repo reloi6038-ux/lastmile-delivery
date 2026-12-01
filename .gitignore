@@ -33,3 +33,6 @@ Thumbs.db
 # ---------- Test / Coverage ----------
 coverage/
 .nyc_output/
+
+# ---------- Vercel ----------
+.vercel/
