@@ -149,7 +149,8 @@
               '<span style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;">' + (STATUS_LABELS[d.status] || d.status) + '</span>' +
             '</div>' +
             '<div style="font-size:13px;color:var(--charcoal);margin-bottom:6px;"><strong>' + (d.pickupArea || "—") + "</strong> → <strong>" + (d.destinationArea || "—") + "</strong></div>" +
-            '<div style="font-size:11px;color:var(--slate);">Last update: ' + new Date(d.lastUpdateAt).toLocaleString("en-NG") + "</div>" +
+            '<div style="font-size:11px;color:var(--slate);margin-bottom:10px;">Last update: ' + new Date(d.lastUpdateAt).toLocaleString("en-NG") + "</div>" +
+            '<a href="/track?ref=' + encodeURIComponent(d.trackingReference) + '" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--forest);text-decoration:none;">View full timeline →</a>' +
           "</div>";
       } catch (err) {
         trackResult.innerHTML = '<div class="tracking-result-error">Connection error. Please try again.</div>';

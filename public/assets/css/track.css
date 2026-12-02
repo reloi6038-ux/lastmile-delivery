@@ -1,0 +1,538 @@
+/* public/assets/css/track.css
+   Public tracking page. */
+
+.track-hero {
+  padding: 80px 0 60px;
+  background: linear-gradient(135deg, var(--navy) 0%, #173B2E 100%);
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+
+.track-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 30%, rgba(233, 162, 59, 0.14), transparent 45%),
+    radial-gradient(circle at 85% 70%, rgba(20, 125, 90, 0.28), transparent 55%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px;
+  pointer-events: none;
+}
+
+.track-hero > .container { position: relative; z-index: 1; }
+
+.track-hero-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.track-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.track-hero-eyebrow::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--amber-2);
+  animation: trackPulse 2s ease-in-out infinite;
+}
+
+@keyframes trackPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 162, 59, 0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(233, 162, 59, 0); }
+}
+
+.track-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.track-hero p {
+  font-size: 1.0625rem;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 560px;
+  margin: 0 auto 28px;
+  line-height: 1.6;
+}
+
+/* Search box */
+.track-search-form {
+  display: flex;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.10);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.track-search-form input {
+  flex: 1;
+  padding: 14px 18px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-width: 0;
+  border-radius: 10px;
+}
+.track-search-form input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+}
+
+.track-search-form button {
+  padding: 12px 22px;
+  background: var(--white);
+  color: var(--navy);
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 200ms;
+  white-space: nowrap;
+}
+.track-search-form button:hover { background: var(--mint); color: var(--forest-2); }
+.track-search-form button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Recent searches */
+.track-recent {
+  margin-top: 16px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.track-recent-chip {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 150ms;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.track-recent-chip:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ==================== Result area ==================== */
+.track-main {
+  padding: 48px 0 80px;
+  background: var(--off-white);
+  min-height: 400px;
+}
+
+.track-main-inner { max-width: 800px; margin: 0 auto; padding: 0 var(--space-5); }
+
+.track-loading,
+.track-error,
+.track-empty {
+  padding: 60px 24px;
+  text-align: center;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.track-loading-icon,
+.track-error-icon,
+.track-empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  line-height: 1;
+}
+
+.track-error-icon { color: var(--red); }
+.track-empty-icon { opacity: 0.4; }
+
+.track-loading-title,
+.track-error-title,
+.track-empty-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+  letter-spacing: -0.015em;
+}
+
+.track-error-text,
+.track-empty-text {
+  color: var(--slate);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.track-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--forest);
+  border-radius: 50%;
+  animation: trackSpin 800ms linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes trackSpin { to { transform: rotate(360deg); } }
+
+/* ==================== Result card ==================== */
+.track-result {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  animation: resultIn 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes resultIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.track-result-header {
+  padding: 28px 32px;
+  background: linear-gradient(135deg, var(--mint), var(--mint-2));
+  border-bottom: 1px solid var(--mint);
+}
+
+.track-result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.track-result-ref {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.track-result-status-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+  font-weight: 600;
+}
+
+.track-result-status-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.015em;
+  text-transform: capitalize;
+  margin-top: 4px;
+}
+
+.track-result-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+  color: var(--navy);
+  box-shadow: 0 2px 8px rgba(16, 29, 44, 0.08);
+}
+.track-result-status-badge::before {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.track-result-status-badge.delivered::before { background: var(--green); }
+.track-result-status-badge.failed::before { background: var(--red); }
+.track-result-status-badge.cancelled::before { background: var(--slate); }
+
+/* Route strip */
+.track-route {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.track-route-point {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-route-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--slate);
+  margin-bottom: 4px;
+}
+
+.track-route-area {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-route-arrow {
+  flex-shrink: 0;
+  color: var(--slate-2);
+  font-size: 20px;
+}
+
+/* Meta row */
+.track-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.track-meta-cell {
+  padding: 18px 24px;
+  border-right: 1px solid var(--border);
+}
+.track-meta-cell:last-child { border-right: none; }
+
+.track-meta-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--slate);
+  margin-bottom: 4px;
+}
+
+.track-meta-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Timeline */
+.track-timeline {
+  padding: 28px 32px;
+}
+
+.track-timeline-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 24px;
+  letter-spacing: -0.01em;
+}
+
+.track-timeline-list {
+  position: relative;
+  padding-left: 28px;
+}
+
+.track-timeline-list::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--border);
+}
+
+.track-timeline-item {
+  position: relative;
+  padding-bottom: 22px;
+}
+.track-timeline-item:last-child { padding-bottom: 0; }
+
+.track-timeline-dot {
+  position: absolute;
+  left: -27px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--border-2);
+  z-index: 1;
+  transition: all 250ms;
+}
+
+.track-timeline-item.completed .track-timeline-dot {
+  border-color: var(--forest);
+  background: var(--forest);
+}
+
+.track-timeline-item.current .track-timeline-dot {
+  border-color: var(--forest);
+  background: var(--white);
+  box-shadow: 0 0 0 6px rgba(20, 125, 90, 0.15);
+}
+
+.track-timeline-item.current .track-timeline-dot::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--forest);
+  animation: trackDotPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes trackDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.7); }
+}
+
+.track-timeline-status {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 3px;
+  text-transform: capitalize;
+}
+.track-timeline-item.pending .track-timeline-status { color: var(--slate-2); }
+
+.track-timeline-note {
+  font-size: 13px;
+  color: var(--slate);
+  line-height: 1.5;
+  margin-bottom: 3px;
+}
+
+.track-timeline-time {
+  font-size: 11.5px;
+  color: var(--slate-2);
+}
+
+/* Footer strip */
+.track-result-footer {
+  padding: 20px 32px;
+  background: #FAFBFA;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 13px;
+  color: var(--slate);
+}
+
+/* Help section */
+.track-help {
+  max-width: 720px;
+  margin: 48px auto 0;
+  padding: 0 var(--space-5);
+}
+
+.track-help h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 20px;
+  text-align: center;
+  letter-spacing: -0.015em;
+}
+
+.track-help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.track-help-card {
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.track-help-card h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.track-help-card p {
+  font-size: 13px;
+  color: var(--slate);
+  line-height: 1.55;
+}
+
+.track-help-card a {
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .track-hero { padding: 56px 0 40px; }
+  .track-main { padding: 32px 0 60px; }
+  .track-result-header,
+  .track-timeline,
+  .track-result-footer { padding-left: 20px; padding-right: 20px; }
+  .track-route { padding: 16px 20px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .track-route-arrow { transform: rotate(90deg); align-self: center; }
+  .track-meta { grid-template-columns: 1fr; }
+  .track-meta-cell { border-right: none; border-bottom: 1px solid var(--border); }
+  .track-meta-cell:last-child { border-bottom: none; }
+  .track-help-grid { grid-template-columns: 1fr; }
+  .track-search-form { flex-direction: column; }
+  .track-search-form button { padding: 14px; }
+}
