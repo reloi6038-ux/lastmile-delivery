@@ -1,18 +1,11 @@
 /* public/assets/js/public.js
    Public page interactions: flash messages, FAQ accordion, stub contact form. */
 (function () {
-  // Flash from ?login=success
+  // Flash from ?login=success (fallback landing page for unknown roles)
   const params = new URLSearchParams(location.search);
   if (params.get("login") === "success") {
     const name = params.get("name") || "friend";
-    const role = params.get("role") || "";
-    if (role === "rider") {
-      window.UI.toast("Welcome, " + name + "! Rider dashboard arrives in Phase 22.", "info");
-    } else if (role === "admin") {
-      window.UI.toast("Welcome, " + name + "! Admin dashboard arrives in Phase 23.", "info");
-    } else {
-      window.UI.toast("Welcome back, " + name + "!", "success");
-    }
+    window.UI.toast("Welcome back, " + name + "!", "success");
     history.replaceState({}, "", location.pathname);
   }
 

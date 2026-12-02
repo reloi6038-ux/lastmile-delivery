@@ -38,7 +38,7 @@
 
   function redirectAfterLogin(role, name) {
     // Route each role to its correct post-login destination.
-    // Vendor dashboard (Phase 21), Rider dashboard (Phase 22), Admin arrives Phase 23.
+    // All three dashboards now exist (Phases 21, 22, 23).
     if (role === "vendor") {
       window.location.href = "/vendor/dashboard";
       return;
@@ -47,6 +47,11 @@
       window.location.href = "/rider/dashboard";
       return;
     }
+    if (role === "admin") {
+      window.location.href = "/admin/dashboard";
+      return;
+    }
+    // Unknown role → fallback to home with a toast.
     const query = new URLSearchParams({
       login: "success",
       name: name || "",
