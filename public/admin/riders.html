@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riders — Admin · Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+</head><body class="admin-body" data-page="riders">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title">Rider management</h1>
+      <p class="admin-page-subtitle">Verify, approve, and manage riders.</p>
+
+      <div class="admin-tabs">
+        <button class="admin-tab" data-vstatus="">All riders</button>
+        <button class="admin-tab" data-vstatus="pending">Pending verification</button>
+        <button class="admin-tab" data-vstatus="approved">Approved</button>
+        <button class="admin-tab" data-vstatus="rejected">Rejected</button>
+      </div>
+
+      <div class="a-data-card">
+        <div id="table-container"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+      </div>
+    </div></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+  let currentFilter = U.qs("filter") || "";
+
+  document.querySelectorAll(".admin-tab").forEach(tab => {
+    if (tab.dataset.vstatus === currentFilter) tab.classList.add("active");
+    tab.addEventListener("click", () => {
+      currentFilter = tab.dataset.vstatus;
+      document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      load();
+    });
+  });
+
+  async function load() {
+    try {
+      const params = new URLSearchParams({ limit: 50 });
+      if (currentFilter) params.set("verificationStatus", currentFilter);
+      const res = await window.API.get("/admin/riders?" + params.toString());
+      render(res.data);
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  }
+
+  function render(items) {
+    const c = document.getElementById("table-container");
+    if (!items.length) {
+      c.innerHTML = '<div class="a-empty"><div class="a-empty-icon">🏍</div><div class="a-empty-title">No riders found</div><div class="a-empty-text">Try a different filter.</div></div>';
+      return;
+    }
+    c.innerHTML = '<table class="a-table"><thead><tr><th>Name</th><th>Email</th><th>Vehicle</th><th>Verification</th><th>Availability</th><th>Actions</th></tr></thead><tbody>' +
+      items.map(r => {
+        const user = r.user;
+        const profile = r.riderProfile;
+        const vehicle = profile.vehicle && profile.vehicle.type ? profile.vehicle.type : "—";
+        return '<tr>' +
+          '<td><strong>' + U.escape(user.fullName) + '</strong></td>' +
+          '<td>' + U.escape(user.email) + '</td>' +
+          '<td>' + U.escape(vehicle) + '</td>' +
+          '<td>' + U.badge(profile.verificationStatus) + '</td>' +
+          '<td>' + U.badge(profile.availability) + '</td>' +
+          '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button class="btn btn-outline btn-sm" onclick="window.__viewRider(\''+user._id+'\')">View</button>' +
+            (profile.verificationStatus === "pending" ?
+              '<button class="btn btn-primary btn-sm" onclick="window.__verify(\''+user._id+'\',\'approved\')">Approve</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="window.__verify(\''+user._id+'\',\'rejected\')">Reject</button>' : '') +
+            (user.status === "active" && profile.verificationStatus === "approved" ?
+              '<button class="btn btn-outline btn-sm" onclick="window.__suspend(\''+user._id+'\')" style="color:var(--red);">Suspend</button>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join("") + '</tbody></table>';
+  }
+
+  window.__verify = async (id, decision) => {
+    const notes = decision === "rejected" ? prompt("Reason for rejection:") : "";
+    if (decision === "rejected" && !notes) return;
+    try {
+      await window.API.patch("/admin/riders/" + id + "/verify", { decision, notes: notes || "" });
+      window.UI.toast("Rider " + decision, "success");
+      load();
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  };
+
+  window.__suspend = async (id) => {
+    if (!confirm("Suspend this rider? They won't be able to log in.")) return;
+    try {
+      await window.API.patch("/admin/riders/" + id + "/suspend");
+      window.UI.toast("Rider suspended", "success");
+      load();
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  };
+
+  window.__viewRider = async (id) => {
+    try {
+      const res = await window.API.get("/admin/users/" + id);
+      const { user, riderProfile } = res.data;
+      const docs = (riderProfile && riderProfile.documents) || [];
+      const docsHtml = docs.length ?
+        docs.map(d => '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><span>' + U.escape(d.type) + '</span><a href="' + U.escape(d.url) + '" target="_blank" rel="noopener" style="color:var(--forest);font-weight:600;">View →</a></div>').join("") :
+        '<div style="color:var(--slate);font-size:13px;">No documents uploaded.</div>';
+
+      const overlay = document.createElement("div");
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(16,29,44,0.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;";
+      overlay.innerHTML = '<div style="background:white;padding:32px;border-radius:12px;max-width:560px;width:100%;max-height:80vh;overflow-y:auto;"><h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:4px;color:var(--navy);">' + U.escape(user.fullName) + '</h3><p style="color:var(--slate);font-size:13px;margin-bottom:20px;">' + U.escape(user.email) + '</p><div style="margin-bottom:16px;"><strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);">Documents</strong><div style="margin-top:8px;">' + docsHtml + '</div></div>' +
+        (riderProfile && riderProfile.verificationNotes ? '<div style="padding:12px;background:#FEE2E2;border-radius:8px;font-size:13px;color:#991B1B;margin-bottom:16px;"><strong>Rejection notes:</strong> ' + U.escape(riderProfile.verificationNotes) + '</div>' : '') +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-outline" onclick="this.closest(\'div[style*=\\\'position:fixed\\\']\').remove()">Close</button></div></div>';
+      document.body.appendChild(overlay);
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  };
+
+  load();
+});
+</script>
+</body></html>

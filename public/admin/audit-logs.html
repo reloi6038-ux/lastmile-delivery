@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit logs — Admin · Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+</head><body class="admin-body" data-page="audit-logs">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title">Audit logs</h1>
+      <p class="admin-page-subtitle">Every admin action, recorded for accountability.</p>
+
+      <div class="a-filter-bar">
+        <select class="form-select" id="filter-action" style="max-width:280px;">
+          <option value="">All actions</option>
+          <option value="delivery.assign_rider">Delivery · assign rider</option>
+          <option value="rider.verify">Rider · verify</option>
+          <option value="dispute.resolve">Dispute · resolve</option>
+        </select>
+      </div>
+
+      <div class="a-data-card">
+        <div id="table-container"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+      </div>
+      <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px;"></div>
+    </div></main>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+  let currentPage = 1;
+  const limit = 30;
+
+  async function load() {
+    const params = new URLSearchParams({ page: currentPage, limit });
+    const action = document.getElementById("filter-action").value;
+    if (action) params.set("action", action);
+    try {
+      const res = await window.API.get("/admin/audit-logs?" + params.toString());
+      render(res.data, res.meta);
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  }
+
+  function render(items, meta) {
+    const c = document.getElementById("table-container");
+    if (!items.length) {
+      c.innerHTML = '<div class="a-empty"><div class="a-empty-icon">📋</div><div class="a-empty-title">No audit entries</div></div>';
+      document.getElementById("pagination").innerHTML = "";
+      return;
+    }
+    c.innerHTML = '<table class="a-table"><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Description</th></tr></thead><tbody>' +
+      items.map(a => {
+        const actor = a.actorUserId ? a.actorUserId.fullName + " (" + a.actorUserId.role + ")" : a.actorRole;
+        return '<tr>' +
+          '<td>' + U.dateTime(a.createdAt) + '</td>' +
+          '<td>' + U.escape(actor) + '</td>' +
+          '<td><span class="mono" style="font-size:12px;">' + U.escape(a.action) + '</span></td>' +
+          '<td>' + U.escape(a.description || "—") + '</td>' +
+        '</tr>';
+      }).join("") + '</tbody></table>';
+
+    const pag = document.getElementById("pagination");
+    if (meta.totalPages <= 1) { pag.innerHTML = ""; return; }
+    let html = "";
+    if (meta.hasPrevPage) html += '<button class="btn btn-outline btn-sm" onclick="window.__prevPage()">← Prev</button>';
+    html += '<span style="padding:8px 16px;color:var(--slate);font-size:13px;">Page ' + meta.page + ' of ' + meta.totalPages + '</span>';
+    if (meta.hasNextPage) html += '<button class="btn btn-outline btn-sm" onclick="window.__nextPage()">Next →</button>';
+    pag.innerHTML = html;
+  }
+
+  window.__prevPage = () => { if (currentPage > 1) { currentPage--; load(); } };
+  window.__nextPage = () => { currentPage++; load(); };
+
+  document.getElementById("filter-action").addEventListener("change", () => { currentPage = 1; load(); });
+  load();
+});
+</script>
+</body></html>

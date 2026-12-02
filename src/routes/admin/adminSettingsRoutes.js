@@ -1,15 +1,14 @@
 // src/routes/admin/adminSettingsRoutes.js
-// PHASE 16 will register routes on this router.
-
 const express = require("express");
+const authenticate = require("../../middleware/authenticate");
+const authorize = require("../../middleware/authorize");
+const adminSettingsController = require("../../controllers/admin/adminSettingsController");
+const { ROLES } = require("../../constants/roles");
 
 const router = express.Router();
+router.use(authenticate, authorize(ROLES.ADMIN));
 
-router.use((req, res) => {
-  res.status(501).json({
-    success: false,
-    message: "Endpoint not yet implemented (Phase 16).",
-  });
-});
+router.get("/", adminSettingsController.get);
+router.patch("/", adminSettingsController.update);
 
 module.exports = router;

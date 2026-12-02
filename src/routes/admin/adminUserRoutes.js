@@ -1,15 +1,15 @@
 // src/routes/admin/adminUserRoutes.js
-// PHASE 23 will register routes on this router.
-
 const express = require("express");
+const authenticate = require("../../middleware/authenticate");
+const authorize = require("../../middleware/authorize");
+const adminUserController = require("../../controllers/admin/adminUserController");
+const { ROLES } = require("../../constants/roles");
 
 const router = express.Router();
+router.use(authenticate, authorize(ROLES.ADMIN));
 
-router.use((req, res) => {
-  res.status(501).json({
-    success: false,
-    message: "Endpoint not yet implemented (Phase 23).",
-  });
-});
+router.get("/", adminUserController.list);
+router.get("/:id", adminUserController.getOne);
+router.patch("/:id/status", adminUserController.patchStatus);
 
 module.exports = router;

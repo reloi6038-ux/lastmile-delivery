@@ -1,11 +1,16 @@
 // src/controllers/admin/adminSettingsController.js
-// PHASE 16 will implement this controller.
-// Purpose: Admin settings endpoints.
+const asyncHandler = require("../../utils/asyncHandler");
+const apiResponse = require("../../utils/apiResponse");
+const settingsService = require("../../services/settingsService");
 
-const AppError = require("../../utils/AppError");
+const get = asyncHandler(async (req, res) => {
+  const settings = await settingsService.getSettings();
+  return apiResponse.success(res, { message: "Platform settings", data: settings.toJSON() });
+});
 
-function notImplemented(req, res, next) {
-  return next(AppError.internal("Admin settings endpoints. - controller not yet implemented (Phase 16)."));
-}
+const update = asyncHandler(async (req, res) => {
+  const updated = await settingsService.updateSettings(req.user._id, req.body);
+  return apiResponse.success(res, { message: "Settings updated", data: updated });
+});
 
-module.exports = { notImplemented };
+module.exports = { get, update };

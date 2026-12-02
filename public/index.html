@@ -3,87 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Last Mile — Verified dispatch riders for Nigerian vendors</title>
+  <title>Last Mile — Every delivery, tracked. Every rider, verified.</title>
   <meta name="description" content="The last-mile delivery platform for WhatsApp sellers and Instagram brands. Verified riders, transparent status updates, real accountability. Free for vendors.">
-
   <meta property="og:title" content="Last Mile — Verified dispatch riders for Nigerian vendors">
-  <meta property="og:description" content="The last-mile delivery platform for WhatsApp sellers and Instagram brands. Verified riders, transparent status updates, real accountability.">
+  <meta property="og:description" content="Every delivery tracked. Every rider verified. Zero platform fees.">
   <meta property="og:type" content="website">
-
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="preconnect" href="https://i.pravatar.cc">
-
-  <!-- Performance: preload LCP image and critical CSS -->
-  <link rel="preload" as="image"
-        href="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=900&q=80"
-        imagesrcset="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=600&q=80 600w,
-                     https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=900&q=80 900w,
-                     https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1200&q=80 1200w"
-        imagesizes="(max-width: 640px) 100vw, 500px">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=900&q=80">
   <link rel="preload" as="style" href="/assets/css/main.css">
-
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/theme.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/premium.css">
+  <link rel="stylesheet" href="/assets/css/home.css">
 </head>
 <body>
   <header class="site-header" id="site-header"></header>
 
   <main>
-    <!-- HERO -->
-    <section class="hero-2">
-      <div class="hero-2-bg" aria-hidden="true"></div>
+    <!-- ==================== HERO ==================== -->
+    <section class="hero-2 hero-3">
+      <div class="hero-3-mesh" aria-hidden="true">
+        <div class="hero-3-blob hero-3-blob-1"></div>
+        <div class="hero-3-blob hero-3-blob-2"></div>
+        <div class="hero-3-blob hero-3-blob-3"></div>
+      </div>
       <div class="container">
         <div class="hero-2-grid">
           <div class="hero-2-content">
             <span class="hero-eyebrow">Built for Nigerian vendors</span>
-            <h1 class="hero-2-title">
-              Every delivery, <span class="accent">tracked.</span><br>
-              Every rider, verified.
+            <h1 class="hero-2-title hero-3-title">
+              <span class="word">Every</span> <span class="word">delivery,</span> <span class="word accent">tracked.</span><br>
+              <span class="word">Every</span> <span class="word">rider,</span> <span class="word">verified.</span>
             </h1>
             <p class="hero-subtitle">
               Last Mile connects WhatsApp sellers and Instagram brands with verified dispatch riders — with transparent status updates at every step.
             </p>
             <div class="hero-cta">
-              <a href="/pages/register-vendor" class="btn btn-primary btn-lg">Start delivering</a>
+              <a href="/pages/register-vendor" class="btn btn-primary btn-lg" data-magnetic>Start delivering</a>
               <a href="/pages/riders" class="btn btn-outline btn-lg">Become a rider</a>
             </div>
-            <div class="hero-2-avatars">
+
+            <!-- TRACKING WIDGET -->
+            <div class="tracking-widget">
+              <div class="tracking-widget-title">Track a delivery</div>
+              <form class="tracking-form" id="tracking-form" autocomplete="off">
+                <input class="tracking-input" id="tracking-input" placeholder="LMD-XXXXXX" maxlength="10">
+                <button class="btn btn-primary" type="submit">Track</button>
+              </form>
+              <div class="tracking-hint">No account needed. Buyers can check status in real time.</div>
+              <div id="tracking-result"></div>
+            </div>
+
+            <div class="hero-2-avatars" style="margin-top:28px;">
               <div class="hero-2-avatars-stack">
-                <img src="https://i.pravatar.cc/80?img=8"  alt="" width="38" height="38" loading="lazy" decoding="async">
-                <img src="https://i.pravatar.cc/80?img=20" alt="" width="38" height="38" loading="lazy" decoding="async">
-                <img src="https://i.pravatar.cc/80?img=32" alt="" width="38" height="38" loading="lazy" decoding="async">
-                <img src="https://i.pravatar.cc/80?img=45" alt="" width="38" height="38" loading="lazy" decoding="async">
+                <img src="https://i.pravatar.cc/80?img=8"  alt="" width="38" height="38" loading="lazy">
+                <img src="https://i.pravatar.cc/80?img=20" alt="" width="38" height="38" loading="lazy">
+                <img src="https://i.pravatar.cc/80?img=32" alt="" width="38" height="38" loading="lazy">
+                <img src="https://i.pravatar.cc/80?img=45" alt="" width="38" height="38" loading="lazy">
               </div>
-              <div class="hero-2-avatars-text">
-                Trusted by <strong>500+ vendors</strong> across Lagos
-              </div>
+              <div class="hero-2-avatars-text">Trusted by <strong>500+ vendors</strong> across Lagos</div>
             </div>
           </div>
 
           <div class="hero-2-media-wrap">
             <div class="hero-2-media">
-              <img
-                class="hero-2-media-img"
+              <img class="hero-2-media-img"
                 src="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=900&q=80"
                 srcset="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=600&q=80 600w,
                         https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=900&q=80 900w,
                         https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1200&q=80 1200w"
                 sizes="(max-width: 640px) 100vw, 500px"
-                alt="Dispatch rider on a motorcycle"
-                width="900" height="1125"
-                fetchpriority="high"
-                decoding="async"
-                onerror="this.style.display='none'">
+                alt="Dispatch rider on motorcycle" width="900" height="1125"
+                fetchpriority="high" decoding="async" onerror="this.style.display='none'">
               <div class="hero-2-media-overlay"></div>
               <span class="hero-2-live">Live delivery</span>
             </div>
-
             <div class="hero-2-float hero-2-float-1">
               <div class="float-row">
                 <div class="float-icon">✓</div>
@@ -93,12 +92,10 @@
                 </div>
               </div>
             </div>
-
             <div class="hero-2-float hero-2-float-2">
               <div class="float-title">Rider rating</div>
               <div class="float-value">★ 4.9 · Chidi O.</div>
             </div>
-
             <div class="hero-2-float hero-2-float-3">
               <div class="float-value">Avg. 22 min</div>
               <div class="float-title">Island → Mainland</div>
@@ -108,44 +105,44 @@
       </div>
     </section>
 
-    <!-- SOCIAL PROOF STRIP -->
-    <div class="social-strip">
-      <div class="container">
-        <div class="social-strip-label">Trusted by sellers on</div>
-        <div class="social-strip-icons">
-          <span>◉ WhatsApp</span>
-          <span>◉ Instagram</span>
-          <span>◉ Facebook</span>
-          <span>◉ TikTok</span>
-        </div>
+    <!-- ==================== MARQUEE TICKER ==================== -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee">
+        <div class="marquee-item">LMD-K4P2N7 marked delivered · Ikeja</div>
+        <div class="marquee-item">New rider verified · Chidi O.</div>
+        <div class="marquee-item">Delivery assigned · 5 min ago</div>
+        <div class="marquee-item">Adaeze received 5-star review · Lekki</div>
+        <div class="marquee-item">12,000th delivery completed today</div>
+        <div class="marquee-item">New vendor onboarded · Threads by Adaeze</div>
+        <div class="marquee-item">Payment recorded · ₦2,500 · Yaba</div>
       </div>
     </div>
 
-    <!-- STATS -->
-    <section class="section-tight">
+    <!-- ==================== STATS ==================== -->
+    <section class="stat-strip-2">
       <div class="container">
-        <div class="grid grid-4">
-          <div class="counter-stat reveal">
-            <div class="counter-number"><span data-counter="500">0</span><span class="counter-suffix">+</span></div>
-            <div class="counter-label">Active vendors</div>
+        <div class="stat-strip-grid">
+          <div class="stat-strip-item">
+            <div class="stat-strip-num"><span data-counter="500">0</span><span>+</span></div>
+            <div class="stat-strip-label">Active vendors</div>
           </div>
-          <div class="counter-stat reveal reveal-delay-1">
-            <div class="counter-number"><span data-counter="12000">0</span><span class="counter-suffix">+</span></div>
-            <div class="counter-label">Deliveries completed</div>
+          <div class="stat-strip-item">
+            <div class="stat-strip-num"><span data-counter="12000">0</span><span>+</span></div>
+            <div class="stat-strip-label">Deliveries completed</div>
           </div>
-          <div class="counter-stat reveal reveal-delay-2">
-            <div class="counter-number"><span data-counter="98">0</span><span class="counter-suffix">%</span></div>
-            <div class="counter-label">On-time rate</div>
+          <div class="stat-strip-item">
+            <div class="stat-strip-num"><span data-counter="98">0</span><span>%</span></div>
+            <div class="stat-strip-label">On-time rate</div>
           </div>
-          <div class="counter-stat reveal reveal-delay-3">
-            <div class="counter-number"><span data-counter="180">0</span><span class="counter-suffix">+</span></div>
-            <div class="counter-label">Verified riders</div>
+          <div class="stat-strip-item">
+            <div class="stat-strip-num"><span data-counter="180">0</span><span>+</span></div>
+            <div class="stat-strip-label">Verified riders</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PROBLEM -->
+    <!-- ==================== PROBLEM ==================== -->
     <section class="section">
       <div class="container">
         <div class="section-header reveal">
@@ -154,17 +151,17 @@
           <p class="section-subtitle">Every vendor knows the pain: unreliable riders, lost packages, endless phone calls to check status.</p>
         </div>
         <div class="grid grid-3">
-          <div class="feature-card-2 reveal">
+          <div class="feature-card-2 reveal" data-tilt>
             <div class="feature-icon-2">?</div>
             <h3 class="feature-title">Unverified riders</h3>
             <p class="feature-text">Anyone can claim to be a dispatch rider. There's no centralized verification, and no way to check a rider's history before handing over a package.</p>
           </div>
-          <div class="feature-card-2 reveal reveal-delay-1">
+          <div class="feature-card-2 reveal reveal-delay-1" data-tilt>
             <div class="feature-icon-2">…</div>
             <h3 class="feature-title">No visibility</h3>
             <p class="feature-text">Once the package leaves the shop, you don't know where it is. Buyers call you for updates. You call the rider. Nobody has answers.</p>
           </div>
-          <div class="feature-card-2 reveal reveal-delay-2">
+          <div class="feature-card-2 reveal reveal-delay-2" data-tilt>
             <div class="feature-icon-2">!</div>
             <h3 class="feature-title">Disputes without proof</h3>
             <p class="feature-text">"I delivered it." "No, you didn't." Without a status timeline or recipient confirmation, disputes go nowhere.</p>
@@ -173,8 +170,40 @@
       </div>
     </section>
 
-    <!-- SOLUTION -->
-    <section class="section" style="background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <!-- ==================== COMPARISON ==================== -->
+    <section class="section" style="background:var(--off-white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="container">
+        <div class="section-header reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+          <span class="section-eyebrow" style="justify-content:center;">Why switch</span>
+          <h2 class="section-title">WhatsApp groups were never built for logistics.</h2>
+          <p class="section-subtitle">Here's what you actually get with Last Mile that you don't get today.</p>
+        </div>
+
+        <div class="comparison-wrap reveal">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>&nbsp;</th>
+                <th>WhatsApp groups</th>
+                <th class="winner">Last Mile<small>✓ Recommended</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Rider identity verified</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Live status updates</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Buyer tracking page</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Proof of delivery (code)</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Fair dispute resolution</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Delivery history &amp; audit trail</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Zero platform fees</td><td style="color:var(--slate);">—</td><td class="yes">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SOLUTION ==================== -->
+    <section class="section" style="background:var(--white);border-bottom:1px solid var(--border);">
       <div class="container">
         <div class="section-header reveal">
           <span class="section-eyebrow">The solution</span>
@@ -206,7 +235,151 @@
       </div>
     </section>
 
-    <!-- PRICING TRANSPARENCY -->
+    <!-- ==================== DASHBOARD PREVIEW ==================== -->
+    <section class="section" style="background:var(--off-white);">
+      <div class="container">
+        <div class="section-header reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+          <span class="section-eyebrow" style="justify-content:center;">Built for clarity</span>
+          <h2 class="section-title">Your entire delivery business, in one dashboard.</h2>
+          <p class="section-subtitle">No spreadsheets. No WhatsApp threads. Just a clean, focused view of every order.</p>
+        </div>
+
+        <div class="dash-preview reveal">
+          <div class="dash-window">
+            <div class="dash-chrome">
+              <span class="dash-dot r"></span>
+              <span class="dash-dot y"></span>
+              <span class="dash-dot g"></span>
+              <div class="dash-url">lastmile.app/vendor/dashboard</div>
+            </div>
+            <div class="dash-body">
+              <div class="dash-sidebar-mock">
+                <div class="dash-sidebar-item active">◉ Overview</div>
+                <div class="dash-sidebar-item">+ New delivery</div>
+                <div class="dash-sidebar-item">📦 My deliveries</div>
+                <div class="dash-sidebar-item">₦ Payments</div>
+                <div class="dash-sidebar-item">★ Reviews</div>
+                <div class="dash-sidebar-item">🔔 Notifications</div>
+                <div class="dash-sidebar-item">⚙ Settings</div>
+              </div>
+              <div class="dash-main">
+                <div class="dash-stats-row">
+                  <div class="dash-stat-mock">
+                    <div class="dash-stat-mock-label">Total</div>
+                    <div class="dash-stat-mock-value">147</div>
+                  </div>
+                  <div class="dash-stat-mock">
+                    <div class="dash-stat-mock-label">Delivered</div>
+                    <div class="dash-stat-mock-value" style="color:var(--forest);">132</div>
+                  </div>
+                  <div class="dash-stat-mock">
+                    <div class="dash-stat-mock-label">In progress</div>
+                    <div class="dash-stat-mock-value" style="color:var(--amber);">8</div>
+                  </div>
+                </div>
+                <div class="dash-card-mock">
+                  <div class="dash-card-mock-title">Recent deliveries</div>
+                  <div class="dash-table-row">
+                    <span class="dash-ref">LMD-K4P2N7</span>
+                    <span>Adaeze Okafor</span>
+                    <span class="dash-badge-mock transit">In transit</span>
+                    <span style="color:var(--slate);">2m</span>
+                  </div>
+                  <div class="dash-table-row">
+                    <span class="dash-ref">LMD-M3W8P1</span>
+                    <span>Bola Adeyemi</span>
+                    <span class="dash-badge-mock delivered">Delivered</span>
+                    <span style="color:var(--slate);">1h</span>
+                  </div>
+                  <div class="dash-table-row">
+                    <span class="dash-ref">LMD-Z9N4K6</span>
+                    <span>Chidi Eze</span>
+                    <span class="dash-badge-mock pending">Pending</span>
+                    <span style="color:var(--slate);">3h</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURES GRID ==================== -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+          <span class="section-eyebrow" style="justify-content:center;">Features</span>
+          <h2 class="section-title">Everything you need. Nothing you don't.</h2>
+          <p class="section-subtitle">Built for the way Nigerian vendors actually work — not for a hypothetical Silicon Valley user.</p>
+        </div>
+
+        <div class="features-grid-2">
+          <div class="feature-card-3 reveal" data-tilt>
+            <div class="feature-icon-3">🛡</div>
+            <h3>Verified riders only</h3>
+            <p>Government ID, vehicle registration, and admin approval before any delivery.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-1" data-tilt>
+            <div class="feature-icon-3">📊</div>
+            <h3>Live status timeline</h3>
+            <p>Eight tracked stages from assignment to delivery, every second timestamped.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-2" data-tilt>
+            <div class="feature-icon-3">🔐</div>
+            <h3>Recipient confirmation code</h3>
+            <p>Only the buyer has the 6-digit code. The rider can't fake delivery.</p>
+          </div>
+          <div class="feature-card-3 reveal" data-tilt>
+            <div class="feature-icon-3">🔍</div>
+            <h3>Public tracking page</h3>
+            <p>Buyers check status with just their reference. No account needed.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-1" data-tilt>
+            <div class="feature-icon-3">🔔</div>
+            <h3>Real-time notifications</h3>
+            <p>Instant updates on assignment, pickup, transit, delivery — no app refresh.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-2" data-tilt>
+            <div class="feature-icon-3">⚖</div>
+            <h3>Fair dispute resolution</h3>
+            <p>Every case reviewed with full timeline evidence. No one-sided judgments.</p>
+          </div>
+          <div class="feature-card-3 reveal" data-tilt>
+            <div class="feature-icon-3">⭐</div>
+            <h3>Rider ratings</h3>
+            <p>Rate riders after every delivery. Top-rated riders get priority assignments.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-1" data-tilt>
+            <div class="feature-icon-3">💵</div>
+            <h3>Payment recording</h3>
+            <p>Manual confirmation of cash-on-delivery, with dispute flagging if needed.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-2" data-tilt>
+            <div class="feature-icon-3">📋</div>
+            <h3>Full audit trail</h3>
+            <p>Every action logged. Complete accountability for every party involved.</p>
+          </div>
+          <div class="feature-card-3 reveal" data-tilt>
+            <div class="feature-icon-3">📥</div>
+            <h3>CSV exports</h3>
+            <p>Download your delivery history anytime, for records or tax purposes.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-1" data-tilt>
+            <div class="feature-icon-3">⏱</div>
+            <h3>Auto-confirm stale deliveries</h3>
+            <p>No blocked metrics from forgotten deliveries. Auto-confirmed after 72h.</p>
+          </div>
+          <div class="feature-card-3 reveal reveal-delay-2" data-tilt>
+            <div class="feature-icon-3">🎯</div>
+            <h3>Zero platform fees</h3>
+            <p>You set the delivery fee. 100% goes to the rider. No commissions, ever.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRICING ==================== -->
     <section class="pricing-section">
       <div class="container">
         <div class="pricing-card reveal">
@@ -219,58 +392,74 @@
             <li>No monthly fee, no per-delivery commission, no surprise charges</li>
             <li>Public tracking, confirmation codes, dispute resolution — all included</li>
           </ul>
-          <a href="/pages/register-vendor" class="btn btn-primary btn-lg">Start delivering free</a>
+          <a href="/pages/register-vendor" class="btn btn-primary btn-lg" data-magnetic>Start delivering free</a>
           <p class="pricing-note">Platform fees will never be charged to vendors in this beta.</p>
         </div>
       </div>
     </section>
 
-    <!-- TESTIMONIALS -->
+    <!-- ==================== TESTIMONIALS CAROUSEL ==================== -->
     <section class="testimonials-section">
       <div class="container">
-        <div class="section-header reveal" style="text-align: center; margin-left: auto; margin-right: auto;">
-          <span class="section-eyebrow" style="justify-content: center;">Trusted by sellers</span>
+        <div class="section-header reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+          <span class="section-eyebrow" style="justify-content:center;">Trusted by sellers</span>
           <h2 class="section-title">Real results from real vendors.</h2>
         </div>
-        <div class="testimonials-grid">
-          <div class="testimonial-card reveal">
-            <div class="testimonial-stars">★★★★★</div>
-            <p class="testimonial-quote">"I used to lose one or two packages a month to unreliable riders. Since switching to Last Mile, I haven't lost a single one in six months."</p>
-            <div class="testimonial-author">
-              <img src="https://i.pravatar.cc/100?img=47" alt="Adaeze O." width="44" height="44" loading="lazy" decoding="async">
-              <div>
-                <div class="testimonial-name">Adaeze O.</div>
-                <div class="testimonial-role">Founder, Threads by Adaeze</div>
+
+        <div class="testimonial-carousel reveal">
+          <button class="carousel-arrow prev" aria-label="Previous">←</button>
+          <button class="carousel-arrow next" aria-label="Next">→</button>
+          <div class="testimonial-track">
+            <div class="testimonial-slide">
+              <div class="testimonial-card-2">
+                <div class="testimonial-stars-2">★★★★★</div>
+                <p class="testimonial-quote-2">"I used to lose one or two packages a month to unreliable riders. Since switching to Last Mile, I haven't lost a single one in six months."</p>
+                <div class="testimonial-author-2">
+                  <img src="https://i.pravatar.cc/100?img=47" alt="Adaeze O." width="52" height="52" loading="lazy">
+                  <div>
+                    <div class="testimonial-name-2">Adaeze O.</div>
+                    <div class="testimonial-role-2">Founder, Threads by Adaeze · Ikeja</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="testimonial-slide">
+              <div class="testimonial-card-2">
+                <div class="testimonial-stars-2">★★★★★</div>
+                <p class="testimonial-quote-2">"The confirmation code alone is worth it. Buyers know exactly when their package arrives, and I have proof. Disputes dropped to zero."</p>
+                <div class="testimonial-author-2">
+                  <img src="https://i.pravatar.cc/100?img=32" alt="Bola A." width="52" height="52" loading="lazy">
+                  <div>
+                    <div class="testimonial-name-2">Bola A.</div>
+                    <div class="testimonial-role-2">Owner, Bola Beauty Co. · Lekki</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="testimonial-slide">
+              <div class="testimonial-card-2">
+                <div class="testimonial-stars-2">★★★★★</div>
+                <p class="testimonial-quote-2">"I run my whole shop from WhatsApp. Before this, I had to chase riders by phone. Now I create a delivery in 30 seconds and just watch the timeline."</p>
+                <div class="testimonial-author-2">
+                  <img src="https://i.pravatar.cc/100?img=12" alt="Chidi E." width="52" height="52" loading="lazy">
+                  <div>
+                    <div class="testimonial-name-2">Chidi E.</div>
+                    <div class="testimonial-role-2">Founder, Chidi Electronics · Yaba</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <div class="testimonial-card reveal reveal-delay-1">
-            <div class="testimonial-stars">★★★★★</div>
-            <p class="testimonial-quote">"The confirmation code alone is worth it. Buyers know exactly when their package arrives, and I have proof. Disputes dropped to zero."</p>
-            <div class="testimonial-author">
-              <img src="https://i.pravatar.cc/100?img=32" alt="Bola A." width="44" height="44" loading="lazy" decoding="async">
-              <div>
-                <div class="testimonial-name">Bola A.</div>
-                <div class="testimonial-role">Owner, Bola Beauty Co.</div>
-              </div>
-            </div>
-          </div>
-          <div class="testimonial-card reveal reveal-delay-2">
-            <div class="testimonial-stars">★★★★★</div>
-            <p class="testimonial-quote">"I run my whole shop from WhatsApp. Before this, I had to chase riders by phone. Now I create a delivery in 30 seconds and just watch the timeline."</p>
-            <div class="testimonial-author">
-              <img src="https://i.pravatar.cc/100?img=12" alt="Chidi E." width="44" height="44" loading="lazy" decoding="async">
-              <div>
-                <div class="testimonial-name">Chidi E.</div>
-                <div class="testimonial-role">Founder, Chidi Electronics</div>
-              </div>
-            </div>
+          <div class="carousel-controls">
+            <button class="carousel-dot active" aria-label="Slide 1"></button>
+            <button class="carousel-dot" aria-label="Slide 2"></button>
+            <button class="carousel-dot" aria-label="Slide 3"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RIDER PARALLEL SECTION -->
+    <!-- ==================== RIDERS SECTION ==================== -->
     <section class="riders-section">
       <div class="container">
         <div class="riders-grid">
@@ -280,9 +469,8 @@
             <p class="riders-text">
               Steady assignments from verified vendors. A fair dispute process. Ratings that unlock priority work. And an audit trail that protects you when a buyer tries to lie.
             </p>
-            <a href="/pages/riders" class="btn btn-primary">See rider details →</a>
+            <a href="/pages/riders" class="btn btn-primary" data-magnetic>See rider details →</a>
           </div>
-
           <div class="riders-cards reveal reveal-delay-1">
             <div class="rider-mini-card">
               <div class="rider-mini-icon">₦</div>
@@ -310,7 +498,7 @@
       </div>
     </section>
 
-    <!-- MISSION / ANIMATED BG -->
+    <!-- ==================== MISSION ==================== -->
     <section class="mission-section">
       <div class="mission-bg" style="background-image: url('https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1600&q=75');"></div>
       <div class="container">
@@ -321,7 +509,7 @@
             Nigeria&rsquo;s informal commerce scene is one of the most vibrant in the world. But every delivery is a leap of faith &mdash; no verification, no tracking, no proof. <strong>We&rsquo;re making that leap safe.</strong>
           </p>
           <div class="mission-cta">
-            <a href="/pages/register-vendor" class="btn btn-primary">Join the platform</a>
+            <a href="/pages/register-vendor" class="btn btn-primary" data-magnetic>Join the platform</a>
           </div>
           <div class="mission-stats">
             <div>
@@ -341,13 +529,50 @@
       </div>
     </section>
 
-    <!-- CTA -->
+    <!-- ==================== FAQ MINI ==================== -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+          <span class="section-eyebrow" style="justify-content:center;">Questions</span>
+          <h2 class="section-title">Answers to common questions.</h2>
+        </div>
+
+        <div class="faq-mini reveal">
+          <details class="faq-mini-item">
+            <summary>Do I need an account as a buyer?</summary>
+            <p>No. Your vendor shares a tracking reference (like LMD-K4P2N7) with you. You enter it on the tracking page and see the status — no sign-up needed.</p>
+          </details>
+          <details class="faq-mini-item">
+            <summary>What if a package gets lost or damaged?</summary>
+            <p>You file a dispute directly from your dashboard. Our admin team reviews the full delivery timeline within 2 business days and issues a resolution. Riders with repeated issues are suspended.</p>
+          </details>
+          <details class="faq-mini-item">
+            <summary>How are riders verified?</summary>
+            <p>Every rider submits their government ID (NIN, driver's license, or passport), vehicle registration, and a clear profile photo. Our admin team manually approves each account before it can accept deliveries.</p>
+          </details>
+          <details class="faq-mini-item">
+            <summary>Is real-time GPS tracking available?</summary>
+            <p>Not yet. We track 8 status stages with timestamps: pending → assigned → accepted → picked up → in transit → delivered. That's enough accountability for real disputes — GPS is on the roadmap.</p>
+          </details>
+          <details class="faq-mini-item">
+            <summary>How much does Last Mile cost?</summary>
+            <p>Nothing. You only pay the delivery fee you set — typically ₦800 to ₦3,500 per delivery. 100% of that goes directly to the rider. No platform fee, no commission, no subscription.</p>
+          </details>
+        </div>
+
+        <div style="text-align:center;margin-top:32px;">
+          <a href="/pages/faq" class="btn btn-outline">View full FAQ →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CTA ==================== -->
     <section class="section">
       <div class="container">
         <div class="cta-premium reveal">
           <h2>Ready to make delivery reliable?</h2>
           <p>Join the vendors who've stopped losing packages to unreliable riders.</p>
-          <a href="/pages/register-vendor" class="btn btn-primary">Get started free</a>
+          <a href="/pages/register-vendor" class="btn btn-primary" data-magnetic>Get started free</a>
         </div>
       </div>
     </section>
@@ -355,9 +580,16 @@
 
   <footer class="site-footer" id="site-footer"></footer>
 
+  <!-- Sticky mobile CTA -->
+  <div class="mobile-cta-bar" aria-hidden="true">
+    <a href="/pages/riders" class="btn btn-outline">Become a rider</a>
+    <a href="/pages/register-vendor" class="btn btn-primary">Start free</a>
+  </div>
+
   <script src="/shared/partials.js"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/public.js"></script>
   <script src="/assets/js/hero.js" defer></script>
+  <script src="/assets/js/home.js" defer></script>
 </body>
 </html>

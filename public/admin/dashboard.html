@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin overview — Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head><body class="admin-body" data-page="dashboard">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title" id="welcome-title">Admin dashboard</h1>
+      <p class="admin-page-subtitle">Platform health at a glance.</p>
+
+      <div class="admin-stat-grid">
+        <div class="admin-stat-card accent"><div class="admin-stat-label">Total users</div><div class="admin-stat-value" id="k-users">—</div><div class="admin-stat-hint" id="k-users-hint"></div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Total deliveries</div><div class="admin-stat-value" id="k-deliveries">—</div><div class="admin-stat-hint" id="k-deliveries-hint"></div></div>
+        <div class="admin-stat-card warn"><div class="admin-stat-label">Pending riders</div><div class="admin-stat-value" id="k-pending">—</div><div class="admin-stat-hint">Awaiting verification</div></div>
+        <div class="admin-stat-card bad"><div class="admin-stat-label">Open disputes</div><div class="admin-stat-value" id="k-disputes">—</div><div class="admin-stat-hint">Needs review</div></div>
+      </div>
+
+      <div class="grid grid-2 mb-6">
+        <div class="a-card">
+          <div class="a-card-header"><div class="a-card-title">Monthly delivery trend</div></div>
+          <div class="chart-wrap"><canvas id="trend-chart"></canvas></div>
+        </div>
+        <div class="a-card">
+          <div class="a-card-header"><div class="a-card-title">Delivery status</div></div>
+          <div class="chart-wrap"><canvas id="status-chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="a-card">
+          <div class="a-card-header"><div class="a-card-title">Quick actions</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="/admin/assignments" class="btn btn-primary">Assign pending deliveries</a>
+            <a href="/admin/riders?filter=pending" class="btn btn-outline">Verify pending riders</a>
+            <a href="/admin/disputes" class="btn btn-outline">Review open disputes</a>
+            <a href="/admin/analytics" class="btn btn-outline">View full analytics</a>
+          </div>
+        </div>
+        <div class="a-card">
+          <div class="a-card-header"><div class="a-card-title">Recent activity</div></div>
+          <div id="activity-feed"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+        </div>
+      </div>
+    </div></main>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(async function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+  document.getElementById("welcome-title").textContent = "Welcome, " + (window.CURRENT_USER.fullName || "admin");
+
+  try {
+    const ov = (await window.API.get("/admin/analytics/overview")).data;
+    document.getElementById("k-users").textContent = ov.users.total;
+    document.getElementById("k-users-hint").textContent = ov.users.vendors + " vendors · " + ov.users.riders + " riders";
+    document.getElementById("k-deliveries").textContent = ov.deliveries.total;
+    document.getElementById("k-deliveries-hint").textContent = ov.deliveries.completionRate + "% completion rate";
+    document.getElementById("k-pending").textContent = ov.riders.pendingVerification;
+    document.getElementById("k-disputes").textContent = ov.disputes.open + ov.disputes.underReview;
+
+    // Trend chart
+    const trend = ov.monthlyTrend;
+    new Chart(document.getElementById("trend-chart"), {
+      type: "line",
+      data: {
+        labels: trend.map(t => t.month),
+        datasets: [
+          { label: "Created", data: trend.map(t => t.created), borderColor: "#101D2C", backgroundColor: "rgba(16,29,44,0.08)", tension: 0.35, fill: true, borderWidth: 2 },
+          { label: "Delivered", data: trend.map(t => t.delivered), borderColor: "#147D5A", backgroundColor: "rgba(20,125,90,0.08)", tension: 0.35, fill: true, borderWidth: 2 },
+          { label: "Failed", data: trend.map(t => t.failed), borderColor: "#D9534F", backgroundColor: "rgba(217,83,79,0.08)", tension: 0.35, fill: true, borderWidth: 2 },
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    // Status chart
+    const st = ov.deliveries.byStatus;
+    new Chart(document.getElementById("status-chart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(st).map(s => s.replace(/_/g, " ")),
+        datasets: [{ data: Object.values(st), backgroundColor: ["#E9A23B","#3B6EA5","#3B6EA5","#3730A3","#E9A23B","#147D5A","#D9534F","#718096"], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { padding: 12, font: { size: 11 } } } }, cutout: "65%" }
+    });
+  } catch (e) { console.error(e); }
+
+  try {
+    const notifs = (await window.API.get("/notifications?limit=6")).data;
+    const feed = document.getElementById("activity-feed");
+    if (!notifs.length) {
+      feed.innerHTML = '<div class="a-empty"><div class="a-empty-text">No activity yet.</div></div>';
+    } else {
+      feed.innerHTML = notifs.map(n =>
+        '<div style="padding:12px 0;border-bottom:1px solid var(--border);"><div style="font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--navy);margin-bottom:2px;">' + U.escape(n.title) + '</div><div style="font-size:12px;color:var(--slate);margin-bottom:2px;">' + U.escape(n.message) + '</div><div style="font-size:11px;color:var(--slate-2);">' + U.timeAgo(n.createdAt) + '</div></div>'
+      ).join("");
+    }
+  } catch (e) {}
+});
+</script>
+</body></html>

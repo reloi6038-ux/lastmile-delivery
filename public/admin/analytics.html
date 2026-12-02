@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics — Admin · Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head><body class="admin-body" data-page="analytics">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title">Analytics</h1>
+      <p class="admin-page-subtitle">Deep dive into platform performance.</p>
+
+      <div class="admin-stat-grid">
+        <div class="admin-stat-card accent"><div class="admin-stat-label">Completion rate</div><div class="admin-stat-value" id="k-rate">—</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Delivered (all time)</div><div class="admin-stat-value" id="k-delivered">—</div></div>
+        <div class="admin-stat-card warn"><div class="admin-stat-label">Failed</div><div class="admin-stat-value" id="k-failed">—</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">Available riders</div><div class="admin-stat-value" id="k-available">—</div></div>
+      </div>
+
+      <div class="grid grid-2 mb-6">
+        <div class="a-card"><div class="a-card-header"><div class="a-card-title">12-month trend</div></div><div class="chart-wrap"><canvas id="trend"></canvas></div></div>
+        <div class="a-card"><div class="a-card-header"><div class="a-card-title">Status distribution</div></div><div class="chart-wrap"><canvas id="status"></canvas></div></div>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-header"><div class="a-card-title">Export data</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/api/v1/admin/deliveries/export.csv" class="btn btn-outline" download>⬇ All deliveries</a>
+          <a href="/api/v1/admin/deliveries/export.csv?status=delivered" class="btn btn-outline" download>⬇ Delivered only</a>
+          <a href="/api/v1/admin/deliveries/export.csv?status=failed" class="btn btn-outline" download>⬇ Failed only</a>
+        </div>
+      </div>
+    </div></main>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(async function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+
+  try {
+    const ov = (await window.API.get("/admin/analytics/overview")).data;
+    document.getElementById("k-rate").textContent = ov.deliveries.completionRate + "%";
+    document.getElementById("k-delivered").textContent = ov.deliveries.byStatus.delivered || 0;
+    document.getElementById("k-failed").textContent = ov.deliveries.byStatus.failed || 0;
+    document.getElementById("k-available").textContent = ov.riders.available;
+
+    const trend = ov.monthlyTrend;
+    new Chart(document.getElementById("trend"), {
+      type: "bar",
+      data: {
+        labels: trend.map(t => t.month),
+        datasets: [
+          { label: "Created", data: trend.map(t => t.created), backgroundColor: "#101D2C" },
+          { label: "Delivered", data: trend.map(t => t.delivered), backgroundColor: "#147D5A" },
+          { label: "Failed", data: trend.map(t => t.failed), backgroundColor: "#D9534F" },
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    const st = ov.deliveries.byStatus;
+    new Chart(document.getElementById("status"), {
+      type: "bar",
+      data: {
+        labels: Object.keys(st).map(s => s.replace(/_/g, " ")),
+        datasets: [{ label: "Count", data: Object.values(st), backgroundColor: "#147D5A" }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+    });
+  } catch (e) { console.error(e); }
+});
+</script>
+</body></html>

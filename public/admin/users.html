@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users — Admin · Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+</head><body class="admin-body" data-page="users">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title" id="page-title">User management</h1>
+      <p class="admin-page-subtitle" id="page-subtitle">All platform users.</p>
+
+      <div class="admin-tabs">
+        <button class="admin-tab" data-role="">All</button>
+        <button class="admin-tab" data-role="vendor">Vendors</button>
+        <button class="admin-tab" data-role="rider">Riders</button>
+        <button class="admin-tab" data-role="admin">Admins</button>
+      </div>
+
+      <div class="a-filter-bar">
+        <input class="form-input a-filter-search" id="filter-search" type="search" placeholder="Search by email or name…">
+        <select class="form-select" id="filter-status" style="max-width:200px;">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
+          <option value="deactivated">Deactivated</option>
+        </select>
+      </div>
+
+      <div class="a-data-card">
+        <div id="table-container"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+      </div>
+      <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px;"></div>
+    </div></main>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+  let currentRole = U.qs("role") || "";
+  let currentPage = 1;
+  const limit = 20;
+
+  // Set title / tab state based on role
+  if (currentRole === "vendor") {
+    document.getElementById("page-title").textContent = "Vendor management";
+    document.getElementById("page-subtitle").textContent = "All vendors on the platform.";
+  } else if (currentRole === "rider") {
+    document.getElementById("page-title").textContent = "Rider management";
+    document.getElementById("page-subtitle").textContent = "All riders on the platform.";
+  }
+
+  document.querySelectorAll(".admin-tab").forEach(tab => {
+    if (tab.dataset.role === currentRole) tab.classList.add("active");
+    tab.addEventListener("click", () => {
+      currentRole = tab.dataset.role;
+      currentPage = 1;
+      document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      load();
+    });
+  });
+
+  async function load() {
+    const search = document.getElementById("filter-search").value.trim();
+    const status = document.getElementById("filter-status").value;
+    const params = new URLSearchParams({ page: currentPage, limit });
+    if (currentRole) params.set("role", currentRole);
+    if (status) params.set("status", status);
+    if (search) params.set("search", search);
+
+    try {
+      const res = await window.API.get("/admin/users?" + params.toString());
+      render(res.data, res.meta);
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  }
+
+  function render(items, meta) {
+    const c = document.getElementById("table-container");
+    if (!items.length) {
+      c.innerHTML = '<div class="a-empty"><div class="a-empty-icon">👥</div><div class="a-empty-title">No users found</div><div class="a-empty-text">Try adjusting your filters.</div></div>';
+      document.getElementById("pagination").innerHTML = "";
+      return;
+    }
+    c.innerHTML = '<table class="a-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody>' +
+      items.map(u => {
+        const canSuspend = u.role !== "admin" && u.status === "active";
+        const canActivate = u.role !== "admin" && u.status !== "active";
+        return '<tr>' +
+          '<td><strong>' + U.escape(u.fullName) + '</strong></td>' +
+          '<td>' + U.escape(u.email) + '</td>' +
+          '<td><span class="badge" style="background:var(--mint);color:var(--forest);">' + u.role + '</span></td>' +
+          '<td>' + U.badge(u.status) + '</td>' +
+          '<td>' + U.date(u.createdAt) + '</td>' +
+          '<td style="display:flex;gap:6px;">' +
+            (canSuspend ? '<button class="btn btn-outline btn-sm" onclick="window.__setStatus(\''+u._id+'\',\'suspended\')">Suspend</button>' : '') +
+            (canActivate ? '<button class="btn btn-outline btn-sm" onclick="window.__setStatus(\''+u._id+'\',\'active\')">Activate</button>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join("") + '</tbody></table>';
+
+    const pag = document.getElementById("pagination");
+    if (meta.totalPages <= 1) { pag.innerHTML = ""; return; }
+    let html = "";
+    if (meta.hasPrevPage) html += '<button class="btn btn-outline btn-sm" onclick="window.__prevPage()">← Prev</button>';
+    html += '<span style="padding:8px 16px;color:var(--slate);font-size:13px;">Page ' + meta.page + ' of ' + meta.totalPages + '</span>';
+    if (meta.hasNextPage) html += '<button class="btn btn-outline btn-sm" onclick="window.__nextPage()">Next →</button>';
+    pag.innerHTML = html;
+  }
+
+  window.__prevPage = () => { if (currentPage > 1) { currentPage--; load(); } };
+  window.__nextPage = () => { currentPage++; load(); };
+  window.__setStatus = async (id, status) => {
+    try {
+      await window.API.patch("/admin/users/" + id + "/status", { status });
+      window.UI.toast("Status updated", "success");
+      load();
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  };
+
+  document.getElementById("filter-search").addEventListener("input", () => { currentPage = 1; load(); });
+  document.getElementById("filter-status").addEventListener("change", () => { currentPage = 1; load(); });
+
+  load();
+});
+</script>
+</body></html>

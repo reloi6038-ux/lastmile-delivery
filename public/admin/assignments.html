@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment center — Admin · Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+</head><body class="admin-body" data-page="assignments">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title">Assignment center</h1>
+      <p class="admin-page-subtitle">Match pending deliveries with available riders.</p>
+
+      <div class="assign-grid">
+        <div class="assign-panel">
+          <div class="a-card-header">
+            <div class="a-card-title">Pending deliveries</div>
+            <span style="font-size:12px;color:var(--slate);" id="pending-count">0</span>
+          </div>
+          <div class="assign-panel-list" id="pending-list"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+        </div>
+
+        <div class="assign-panel">
+          <div class="a-card-header">
+            <div class="a-card-title">Available riders</div>
+            <span style="font-size:12px;color:var(--slate);" id="riders-count">0</span>
+          </div>
+          <div class="assign-panel-list" id="riders-list"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+          <div class="assign-cta">
+            <button class="btn btn-primary" id="assign-btn" disabled style="width:100%;">Select both a delivery and a rider</button>
+          </div>
+        </div>
+      </div>
+    </div></main>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+  let selectedDelivery = null;
+  let selectedRider = null;
+
+  async function load() {
+    try {
+      const [pending, riders] = await Promise.all([
+        window.API.get("/admin/assignments/pending?limit=50"),
+        window.API.get("/admin/assignments/available-riders?limit=50"),
+      ]);
+      renderPending(pending.data);
+      renderRiders(riders.data);
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  }
+
+  function renderPending(items) {
+    document.getElementById("pending-count").textContent = items.length;
+    const c = document.getElementById("pending-list");
+    if (!items.length) {
+      c.innerHTML = '<div class="a-empty"><div class="a-empty-icon">✓</div><div class="a-empty-title">All caught up</div><div class="a-empty-text">No pending deliveries.</div></div>';
+      return;
+    }
+    c.innerHTML = items.map(d =>
+      '<div class="assign-item" data-id="' + d._id + '">' +
+        '<div class="assign-item-ref">' + U.escape(d.trackingReference) + '</div>' +
+        '<div class="assign-item-title">' + U.escape(d.destination.recipientName) + '</div>' +
+        '<div class="assign-item-meta">' + U.escape(d.pickup.area || "—") + ' → ' + U.escape(d.destination.area || "—") + ' · ' + U.money(d.deliveryFee) + '</div>' +
+      '</div>'
+    ).join("");
+    c.querySelectorAll(".assign-item").forEach(el => {
+      el.addEventListener("click", () => {
+        c.querySelectorAll(".assign-item").forEach(x => x.classList.remove("selected"));
+        el.classList.add("selected");
+        selectedDelivery = items.find(x => x._id === el.dataset.id);
+        updateButton();
+      });
+    });
+  }
+
+  function renderRiders(items) {
+    document.getElementById("riders-count").textContent = items.length;
+    const c = document.getElementById("riders-list");
+    if (!items.length) {
+      c.innerHTML = '<div class="a-empty"><div class="a-empty-icon">🏍</div><div class="a-empty-title">No available riders</div><div class="a-empty-text">All riders are busy or unavailable.</div></div>';
+      return;
+    }
+    c.innerHTML = items.map(r =>
+      '<div class="assign-item" data-id="' + r.user._id + '">' +
+        '<div class="assign-item-title">' + U.escape(r.user.fullName) + '</div>' +
+        '<div class="assign-item-meta">' + (r.riderProfile.vehicle && r.riderProfile.vehicle.type || "Rider") + ' · Workload: ' + r.workload + ' · ⭐ ' + (r.riderProfile.stats && r.riderProfile.stats.averageRating || "—") + '</div>' +
+      '</div>'
+    ).join("");
+    c.querySelectorAll(".assign-item").forEach(el => {
+      el.addEventListener("click", () => {
+        c.querySelectorAll(".assign-item").forEach(x => x.classList.remove("selected"));
+        el.classList.add("selected");
+        selectedRider = items.find(x => x.user._id === el.dataset.id);
+        updateButton();
+      });
+    });
+  }
+
+  function updateButton() {
+    const btn = document.getElementById("assign-btn");
+    if (selectedDelivery && selectedRider) {
+      btn.disabled = false;
+      btn.textContent = "Assign " + selectedRider.user.fullName + " → " + selectedDelivery.trackingReference;
+    } else {
+      btn.disabled = true;
+      btn.textContent = "Select both a delivery and a rider";
+    }
+  }
+
+  document.getElementById("assign-btn").addEventListener("click", async () => {
+    if (!selectedDelivery || !selectedRider) return;
+    try {
+      await window.API.post("/admin/assignments/" + selectedDelivery._id + "/assign", { riderId: selectedRider.user._id });
+      window.UI.toast("Rider assigned", "success");
+      selectedDelivery = null;
+      selectedRider = null;
+      updateButton();
+      load();
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  });
+
+  load();
+});
+</script>
+</body></html>

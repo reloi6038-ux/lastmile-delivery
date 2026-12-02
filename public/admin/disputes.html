@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disputes — Admin · Last Mile</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/theme.css"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/admin/admin.css">
+</head><body class="admin-body" data-page="disputes">
+<div class="admin-app">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <div class="admin-body-wrap">
+    <header class="admin-topbar" id="admin-topbar"></header>
+    <main class="admin-content"><div class="admin-content-inner">
+      <h1 class="admin-page-title">Disputes</h1>
+      <p class="admin-page-subtitle">Review and resolve delivery issues.</p>
+
+      <div class="a-filter-bar">
+        <select class="form-select" id="filter-status" style="max-width:220px;">
+          <option value="">All statuses</option>
+          <option value="open">Open</option>
+          <option value="under_review">Under review</option>
+          <option value="resolved">Resolved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      <div class="a-data-card">
+        <div id="table-container"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+      </div>
+    </div></main>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script><script src="/assets/js/ui.js"></script><script src="/admin/admin-shared.js"></script>
+<script>
+window.ADMIN_READY.then(function () {
+  if (!window.CURRENT_USER) return;
+  const U = window.AdminUtils;
+
+  async function load() {
+    try {
+      const params = new URLSearchParams({ limit: 50 });
+      const st = document.getElementById("filter-status").value;
+      if (st) params.set("status", st);
+      const res = await window.API.get("/admin/disputes?" + params.toString());
+      render(res.data);
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  }
+
+  function render(items) {
+    const c = document.getElementById("table-container");
+    if (!items.length) {
+      c.innerHTML = '<div class="a-empty"><div class="a-empty-icon">⚖</div><div class="a-empty-title">No disputes</div><div class="a-empty-text">There are no disputes matching this filter.</div></div>';
+      return;
+    }
+    c.innerHTML = '<table class="a-table"><thead><tr><th>Delivery</th><th>Raised by</th><th>Category</th><th>Description</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>' +
+      items.map(d => {
+        const deliveryRef = d.deliveryId && d.deliveryId.trackingReference ? d.deliveryId.trackingReference : "—";
+        const raisedBy = d.raisedByUserId ? d.raisedByUserId.fullName : "—";
+        return '<tr>' +
+          '<td class="mono">' + U.escape(deliveryRef) + '</td>' +
+          '<td>' + U.escape(raisedBy) + '</td>' +
+          '<td>' + U.escape(d.category.replace(/_/g, " ")) + '</td>' +
+          '<td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + U.escape(d.description) + '">' + U.escape(d.description) + '</td>' +
+          '<td>' + U.badge(d.status) + '</td>' +
+          '<td>' + U.timeAgo(d.createdAt) + '</td>' +
+          '<td>' +
+            (d.status === "open" || d.status === "under_review" ?
+              '<button class="btn btn-primary btn-sm" onclick="window.__resolve(\''+d._id+'\')">Resolve</button>' : '—') +
+          '</td>' +
+        '</tr>';
+      }).join("") + '</tbody></table>';
+  }
+
+  window.__resolve = async (id) => {
+    const notes = prompt("Resolution notes:");
+    if (!notes) return;
+    const status = confirm("Click OK to mark as RESOLVED, Cancel to mark as REJECTED.");
+    try {
+      await window.API.patch("/admin/disputes/" + id + "/resolve", {
+        status: status ? "resolved" : "rejected",
+        resolutionNotes: notes,
+      });
+      window.UI.toast("Dispute updated", "success");
+      load();
+    } catch (err) { window.UI.toast(err.message, "error"); }
+  };
+
+  document.getElementById("filter-status").addEventListener("change", load);
+  load();
+});
+</script>
+</body></html>
