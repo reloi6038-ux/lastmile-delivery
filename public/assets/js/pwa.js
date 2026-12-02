@@ -17,50 +17,51 @@
     });
   }
 
-  // ---- Inject head tags ----
+  // ---- Inject head tags (fallback for pages without them hardcoded) ----
   (function injectHead() {
     const head = document.head;
+    if (!head) return;
 
     function ensure(selector, create) {
       if (!head.querySelector(selector)) head.appendChild(create());
     }
 
-    ensure('link[rel="manifest"]', function () {
+    ensure('link[rel="manifest"]', () => {
       const el = document.createElement("link");
       el.rel = "manifest";
       el.href = "/manifest.json";
       return el;
     });
 
-    ensure('meta[name="theme-color"]', function () {
+    ensure('meta[name="theme-color"]', () => {
       const el = document.createElement("meta");
       el.name = "theme-color";
       el.content = "#147D5A";
       return el;
     });
 
-    ensure('link[rel="apple-touch-icon"]', function () {
+    ensure('link[rel="apple-touch-icon"]', () => {
       const el = document.createElement("link");
       el.rel = "apple-touch-icon";
       el.href = "/assets/icons/icon-180.png";
       return el;
     });
 
-    ensure('meta[name="apple-mobile-web-app-capable"]', function () {
+    ensure('meta[name="apple-mobile-web-app-capable"]', () => {
       const el = document.createElement("meta");
       el.name = "apple-mobile-web-app-capable";
       el.content = "yes";
       return el;
     });
 
-    ensure('meta[name="apple-mobile-web-app-status-bar-style"]', function () {
+    ensure('meta[name="apple-mobile-web-app-status-bar-style"]', () => {
       const el = document.createElement("meta");
       el.name = "apple-mobile-web-app-status-bar-style";
       el.content = "black-translucent";
       return el;
     });
 
-    ensure('meta[name="apple-mobile-web-app-title"]', function () {
+    ensure('meta[name="apple-mobile-web-app-title"]', () => {
       const el = document.createElement("meta");
       el.name = "apple-mobile-web-app-title";
       el.content = "Last Mile";
