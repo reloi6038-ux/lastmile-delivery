@@ -7,8 +7,8 @@
   "license": "MIT",
   "author": "Kelvin Ikpeni",
   "engines": {
-    "node": "20.x",
-    "npm": "10.x"
+    "node": "26.x",
+    "npm": "11.x"
   },
   "scripts": {
     "start": "node src/server.js",
