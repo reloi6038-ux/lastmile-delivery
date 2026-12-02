@@ -46,7 +46,7 @@
         </div>
         <div class="a-card">
           <div class="a-card-header"><div class="a-card-title">Recent activity</div></div>
-          <div id="activity-feed"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+          <div id="activity-feed"></div>
         </div>
       </div>
     </div></main>
@@ -59,6 +59,10 @@ window.ADMIN_READY.then(async function () {
   if (!window.CURRENT_USER) return;
   const U = window.AdminUtils;
   document.getElementById("welcome-title").textContent = "Welcome, " + (window.CURRENT_USER.fullName || "admin");
+
+  if (window.Skeletons) {
+    window.Skeletons.list("#activity-feed", 5);
+  }
 
   try {
     const ov = (await window.API.get("/admin/analytics/overview")).data;

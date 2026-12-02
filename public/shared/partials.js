@@ -64,6 +64,7 @@
     " Last Mile Delivery. Built for Nigerian vendors.</div>" +
     "</div>";
 
+
   const h = document.getElementById("site-header");
   if (h) h.innerHTML = headerHTML;
   const f = document.getElementById("site-footer");

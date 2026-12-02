@@ -34,9 +34,7 @@
               <div class="v-card-title">Recent deliveries</div>
               <a href="/vendor/deliveries" class="btn btn-ghost btn-sm">View all →</a>
             </div>
-            <div id="recent-table-container">
-              <div class="empty-state"><div class="empty-state-text">Loading…</div></div>
-            </div>
+            <div id="recent-table-container"></div>
           </div>
 
           <div class="grid grid-2">
@@ -68,6 +66,12 @@
       document.getElementById("welcome-title").textContent = "Welcome, " + (window.CURRENT_USER.fullName || "vendor");
 
       const U = window.VendorUtils;
+
+      // Show skeletons immediately
+      if (window.Skeletons) {
+        window.Skeletons.table("#recent-table-container", 4);
+        window.Skeletons.list("#activity-feed", 4);
+      }
 
       try {
         const stats = (await window.API.get("/vendor/stats")).data;

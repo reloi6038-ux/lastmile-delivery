@@ -38,7 +38,7 @@
                 <div class="r-card-title">Recent activity</div>
                 <a href="/rider/notifications" class="btn btn-ghost btn-sm">View all →</a>
               </div>
-              <div id="activity-feed"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+              <div id="activity-feed"></div>
             </div>
             <div class="r-card">
               <div class="r-card-title mb-4">Quick actions</div>
@@ -64,6 +64,10 @@
       const U = window.RiderUtils;
       const profile = window.RIDER_PROFILE;
       document.getElementById("welcome-title").textContent = "Welcome, " + (window.CURRENT_USER.fullName || "rider");
+
+      if (window.Skeletons) {
+        window.Skeletons.list("#activity-feed", 4);
+      }
 
       // Banners
       const banners = document.getElementById("banners");

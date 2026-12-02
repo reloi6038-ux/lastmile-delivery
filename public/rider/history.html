@@ -32,7 +32,7 @@
           </div>
 
           <div class="r-data-card">
-            <div id="table-container"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+            <div id="table-container"></div>
           </div>
 
           <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px;"></div>
@@ -47,6 +47,8 @@
   <script>
     window.RIDER_READY.then(function () {
       if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.table('#table-container', 6); }
       const U = window.RiderUtils;
       let currentPage = 1;
       const limit = 20;

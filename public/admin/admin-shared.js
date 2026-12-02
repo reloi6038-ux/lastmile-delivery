@@ -42,6 +42,7 @@
     const topbar = document.getElementById("admin-topbar");
     if (!sidebar || !topbar) return;
 
+
     const initials = (user.fullName || "A").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 
     sidebar.innerHTML =

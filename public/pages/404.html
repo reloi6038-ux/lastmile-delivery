@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found — Last Mile Delivery</title>
+  <title>Page not found — Last Mile</title>
+  <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,12 +15,17 @@
 <body>
   <header class="site-header" id="site-header"></header>
 
-  <main style="min-height: 70vh; display: flex; align-items: center;">
-    <div class="container" style="text-align: center; padding: 80px 24px;">
-      <div style="font-family: var(--font-display); font-size: 8rem; font-weight: 700; color: var(--forest); line-height: 1;">404</div>
-      <h1 style="font-size: var(--fs-3xl); margin-bottom: var(--space-4);">This page doesn't exist.</h1>
-      <p class="text-slate mb-8" style="font-size: var(--fs-lg); max-width: 480px; margin-left: auto; margin-right: auto;">The page you were looking for may have moved or never existed. Let's get you back on track.</p>
-      <a href="/" class="btn btn-primary btn-lg">Back to home</a>
+  <main style="min-height:70vh;display:flex;align-items:center;">
+    <div class="container" style="text-align:center;padding:80px 24px;">
+      <div style="font-family:var(--font-display);font-size:clamp(6rem,15vw,10rem);font-weight:700;color:var(--forest);line-height:1;letter-spacing:-0.05em;margin-bottom:8px;">404</div>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.25rem);margin-bottom:var(--space-4);">This page doesn't exist.</h1>
+      <p class="text-slate" style="font-size:1.0625rem;max-width:480px;margin:0 auto var(--space-8);line-height:1.6;">
+        The page you were looking for may have moved or never existed. Let's get you back on track.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="/" class="btn btn-primary btn-lg">Back to home</a>
+        <a href="/track" class="btn btn-outline btn-lg">Track a delivery</a>
+      </div>
     </div>
   </main>
 
@@ -27,5 +33,6 @@
 
   <script src="/shared/partials.js"></script>
   <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/pwa.js"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@
       </div>
 
       <div class="a-data-card">
-        <div id="table-container"><div class="a-empty"><div class="a-empty-text">Loading…</div></div></div>
+        <div id="table-container"></div>
       </div>
       <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px;"></div>
     </div></main>
@@ -36,6 +36,8 @@
 <script>
 window.ADMIN_READY.then(function () {
   if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.table('#table-container', 8); }
   const U = window.AdminUtils;
   let currentPage = 1;
   const limit = 30;

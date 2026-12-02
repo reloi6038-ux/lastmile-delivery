@@ -33,6 +33,7 @@
     const topbar = document.getElementById("vendor-topbar");
     if (!sidebar || !topbar) return;
 
+
     const initials = (user.fullName || "V").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 
     sidebar.innerHTML =

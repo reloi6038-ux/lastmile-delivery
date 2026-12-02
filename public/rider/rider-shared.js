@@ -33,6 +33,7 @@
     const topbar = document.getElementById("rider-topbar");
     if (!sidebar || !topbar) return;
 
+
     const initials = (user.fullName || "R").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
     const avatarStyle = riderProfile && riderProfile.profilePhotoUrl
       ? ' style="background-image:url(' + riderProfile.profilePhotoUrl + ')"'

@@ -23,7 +23,7 @@
           <p class="rider-page-subtitle">Deliveries currently assigned to you.</p>
 
           <div class="r-data-card">
-            <div id="table-container"><div class="r-empty"><div class="r-empty-text">Loading…</div></div></div>
+            <div id="table-container"></div>
           </div>
         </div>
       </main>
@@ -36,6 +36,8 @@
   <script>
     window.RIDER_READY.then(async function () {
       if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.table('#table-container', 5); }
       const U = window.RiderUtils;
 
       try {

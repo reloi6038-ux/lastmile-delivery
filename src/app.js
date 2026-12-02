@@ -90,6 +90,15 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser(env.cookieSecret));
 
+// Service worker must be served with no-cache and correct MIME type.
+// Registering from /service-worker.js gives it "/" scope automatically.
+app.get("/service-worker.js", (req, res) => {
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+  res.sendFile(path.resolve(__dirname, "../public/service-worker.js"));
+});
+
 const publicDir = path.resolve(__dirname, "../public");
 app.use(express.static(publicDir, { extensions: ["html"] }));
 

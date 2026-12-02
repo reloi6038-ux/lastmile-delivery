@@ -44,9 +44,7 @@
           </div>
 
           <div class="data-card">
-            <div id="table-container">
-              <div class="empty-state"><div class="empty-state-text">Loading…</div></div>
-            </div>
+            <div id="table-container"></div>
           </div>
 
           <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px;"></div>
@@ -61,6 +59,8 @@
   <script>
     window.VENDOR_READY.then(function () {
       if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.table('#table-container', 6); }
       const U = window.VendorUtils;
       let currentPage = 1;
       const limit = 20;
