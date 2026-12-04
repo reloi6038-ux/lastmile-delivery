@@ -7,6 +7,8 @@ const {
   DeliveryRequest,
   DeliveryActivity,
   VendorProfile,
+  User,
+  RiderProfile,
 } = require("../models");
 const { DELIVERY_STATUS, NOTIFICATION_TYPE } = require("../constants/status");
 const { ROLES } = require("../constants/roles");
@@ -133,17 +135,88 @@ async function listDeliveries(requester, query) {
     DeliveryRequest.countDocuments(filter),
   ]);
 
+  const serialized = items.map((d) => d.toJSON());
+  const enriched = await attachRiderNamesToDeliveries(serialized);
+
   return {
-    items: items.map((d) => d.toJSON()),
+    items: enriched,
     meta: buildPaginationMeta({ page, limit, total }),
   };
+}
+
+/**
+ * Attaches full rider info (safe fields only) to a serialized delivery.
+ * Used by getDelivery so vendors see WHO is delivering their package.
+ */
+async function attachFullRiderInfo(delivery) {
+  if (!delivery.assignedRiderId) return { ...delivery, assignedRider: null };
+  try {
+    const [user, profile] = await Promise.all([
+      User.findById(delivery.assignedRiderId).select("_id fullName phone").lean(),
+      RiderProfile.findOne({ userId: delivery.assignedRiderId })
+        .select("profilePhotoUrl stats vehicle serviceArea")
+        .lean(),
+    ]);
+    if (!user) return { ...delivery, assignedRider: null };
+    return {
+      ...delivery,
+      assignedRider: {
+        _id: user._id.toString(),
+        fullName: user.fullName || "Unknown rider",
+        phone: user.phone || "",
+        profilePhotoUrl: (profile && profile.profilePhotoUrl) || "",
+        rating: (profile && profile.stats && profile.stats.averageRating) || 0,
+        totalReviews: (profile && profile.stats && profile.stats.totalReviews) || 0,
+        vehicle: (profile && profile.vehicle) || { type: "", model: "", registrationNumber: "" },
+        serviceArea: (profile && profile.serviceArea) || "",
+      },
+    };
+  } catch (_e) {
+    return { ...delivery, assignedRider: null };
+  }
+}
+
+/**
+ * Bulk-attaches minimal rider info (name only) to a list of serialized deliveries.
+ * One query for the whole page — efficient for large lists.
+ */
+async function attachRiderNamesToDeliveries(deliveries) {
+  if (!deliveries.length) return deliveries;
+  const ids = [
+    ...new Set(
+      deliveries
+        .map((d) => (d.assignedRiderId ? d.assignedRiderId.toString() : null))
+        .filter(Boolean)
+    ),
+  ];
+  if (!ids.length) return deliveries.map((d) => ({ ...d, assignedRider: null }));
+
+  let riders = [];
+  try {
+    riders = await User.find({ _id: { $in: ids } }).select("_id fullName").lean();
+  } catch (_e) {
+    riders = [];
+  }
+
+  const nameMap = new Map(riders.map((r) => [r._id.toString(), r.fullName || "Unknown rider"]));
+
+  return deliveries.map((d) => {
+    if (!d.assignedRiderId) return { ...d, assignedRider: null };
+    const key = d.assignedRiderId.toString();
+    return {
+      ...d,
+      assignedRider: { _id: key, fullName: nameMap.get(key) || "Unknown rider" },
+    };
+  });
 }
 
 async function getDelivery(id, requester) {
   const delivery = await DeliveryRequest.findById(id);
   if (!delivery) throw AppError.notFound("Delivery not found");
+
   assertCanView(delivery, requester);
-  return delivery.toJSON();
+  const json = delivery.toJSON();
+  return await attachFullRiderInfo(json);
 }
 
 function assertCanView(delivery, requester) {

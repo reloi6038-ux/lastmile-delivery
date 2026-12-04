@@ -106,18 +106,22 @@ window.ADMIN_READY.then(function () {
       document.getElementById("pagination").innerHTML = "";
       return;
     }
-    c.innerHTML = '<table class="a-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Destination</th><th>Fee</th><th>Payment</th><th>Status</th><th>Created</th></tr></thead><tbody>' +
-      items.map(d =>
-        '<tr>' +
+    c.innerHTML = '<table class="a-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Destination</th><th>Fee</th><th>Rider</th><th>Payment</th><th>Status</th><th>Created</th></tr></thead><tbody>' +
+      items.map(d => {
+        const riderName = (d.assignedRider && d.assignedRider.fullName)
+          ? U.escape(d.assignedRider.fullName)
+          : '<span style="color:var(--slate-2);">—</span>';
+        return '<tr>' +
           '<td class="mono">' + U.escape(d.trackingReference) + '</td>' +
           '<td>' + U.escape(d.destination.recipientName) + '</td>' +
           '<td>' + U.escape(d.destination.area || d.destination.address.slice(0,30)) + '</td>' +
           '<td>' + U.money(d.deliveryFee) + '</td>' +
+          '<td>' + riderName + '</td>' +
           '<td>' + U.badge(d.paymentStatus) + '</td>' +
           '<td>' + U.badge(d.status) + '</td>' +
           '<td>' + U.timeAgo(d.createdAt) + '</td>' +
-        '</tr>'
-      ).join("") + '</tbody></table>';
+        '</tr>';
+      }).join("") + '</tbody></table>';
 
     const pag = document.getElementById("pagination");
     if (meta.totalPages <= 1) { pag.innerHTML = ""; return; }

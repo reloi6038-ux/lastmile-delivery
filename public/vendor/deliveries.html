@@ -98,13 +98,17 @@
           return;
         }
 
-        c.innerHTML = '<table class="data-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Destination</th><th>Fee</th><th>Status</th><th>Created</th></tr></thead><tbody>' +
+        c.innerHTML = '<table class="data-table"><thead><tr><th>Reference</th><th>Recipient</th><th>Destination</th><th>Fee</th><th>Rider</th><th>Status</th><th>Created</th></tr></thead><tbody>' +
           items.map(function (d) {
+            const riderName = (d.assignedRider && d.assignedRider.fullName)
+              ? U.escape(d.assignedRider.fullName)
+              : '<span style="color:var(--slate-2);">—</span>';
             return '<tr onclick="location.href=\'/vendor/delivery-details?id=' + d._id + '\'">' +
               '<td class="mono">' + U.escape(d.trackingReference) + '</td>' +
               '<td>' + U.escape(d.destination.recipientName) + '</td>' +
               '<td>' + U.escape(d.destination.area || d.destination.address.slice(0, 30)) + '</td>' +
               '<td>' + U.money(d.deliveryFee) + '</td>' +
+              '<td>' + riderName + '</td>' +
               '<td>' + U.badge(d.status) + '</td>' +
               '<td>' + U.timeAgo(d.createdAt) + '</td>' +
             '</tr>';

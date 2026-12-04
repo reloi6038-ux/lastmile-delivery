@@ -63,6 +63,41 @@
         try { confirmationCode = (await window.API.get("/deliveries/" + id + "/recipient-code")).data.recipientConfirmationCode; } catch (e) {}
       }
 
+      // Build the "Your rider" card if a rider is assigned
+      let riderCard = "";
+      if (delivery.assignedRider && delivery.assignedRider.fullName) {
+        const r = delivery.assignedRider;
+        const initials = (r.fullName || "R").split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
+        const avatarStyle = r.profilePhotoUrl ? ("background-image:url('" + r.profilePhotoUrl + "');") : "";
+        const rating = r.rating ? Number(r.rating).toFixed(1) : "";
+        const reviewCount = r.totalReviews || 0;
+        const vehicle = (r.vehicle && r.vehicle.type) ? (r.vehicle.type + (r.vehicle.model ? " · " + r.vehicle.model : "")) : "";
+        const phoneDigits = (r.phone || "").replace(/[^0-9]/g, "");
+
+        riderCard =
+          '<div class="v-card mb-4" id="rider-card">' +
+            '<div class="v-card-title mb-4">Your rider</div>' +
+            '<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px;">' +
+              '<div style="width:56px;height:56px;border-radius:50%;background:var(--forest);' + avatarStyle + 'background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--white);font-family:var(--font-display);font-weight:700;font-size:18px;flex-shrink:0;">' +
+                (avatarStyle ? "" : initials) +
+              '</div>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div style="font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--navy);margin-bottom:3px;">' + U.escape(r.fullName) + '</div>' +
+                '<div style="font-size:12.5px;color:var(--slate);line-height:1.4;">' +
+                  (reviewCount > 0 ? "★ " + rating + " · " + reviewCount + " review" + (reviewCount === 1 ? "" : "s") : "New rider") +
+                  (vehicle ? " · " + U.escape(vehicle) : "") +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            (phoneDigits ?
+              '<div style="display:flex;gap:8px;">' +
+                '<a href="https://wa.me/' + phoneDigits + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1;">💬 WhatsApp</a>' +
+                '<a href="tel:' + U.escape(r.phone) + '" class="btn btn-outline btn-sm" style="flex:1;">📞 Call</a>' +
+              '</div>'
+            : '') +
+          '</div>';
+      }
+
       const canCancel = ["pending", "assigned", "accepted"].includes(delivery.status);
       const canConfirm = delivery.status === "delivered" && !delivery.vendorConfirmedAt;
       const canRecordPayment = delivery.status === "delivered";
