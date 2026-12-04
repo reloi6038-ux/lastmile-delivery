@@ -5,7 +5,7 @@
    - Cache-first for static assets
    - Never caches API responses (always network) */
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const SHELL_CACHE = "lmd-shell-" + CACHE_VERSION;
 
 const PRECACHE_URLS = [

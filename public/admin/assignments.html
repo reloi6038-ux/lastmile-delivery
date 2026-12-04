@@ -49,6 +49,8 @@
 <script>
 window.ADMIN_READY.then(function () {
   if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.list('#pending-list', 4); }
   const U = window.AdminUtils;
   let selectedDelivery = null;
   let selectedRider = null;

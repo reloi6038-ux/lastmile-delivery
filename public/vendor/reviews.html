@@ -40,6 +40,8 @@
   <script>
     window.VENDOR_READY.then(async function () {
       if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.cards('#reviews-container', 3); }
       const U = window.VendorUtils;
       const c = document.getElementById("reviews-container");
 

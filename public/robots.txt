@@ -1,0 +1,10 @@
+# Last Mile — robots.txt
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /vendor/
+Disallow: /rider/
+Disallow: /pwa-debug.html
+Disallow: /api/
+
+Sitemap: https://last-mile-delivery.onrender.com/sitemap.xml

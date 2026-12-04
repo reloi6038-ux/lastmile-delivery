@@ -92,6 +92,8 @@
   <script>
     window.RIDER_READY.then(async function () {
       if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.list('#uploaded-list', 3); }
       const U = window.RiderUtils;
       const profile = window.RIDER_PROFILE;
 

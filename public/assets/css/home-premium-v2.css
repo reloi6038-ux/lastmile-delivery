@@ -1,0 +1,288 @@
+/* public/assets/css/home-premium-v2.css
+   Homepage polish v2 — 13 additional animations layered on top of home.css.
+   Loaded AFTER all other CSS. Nothing here removes or breaks existing styles. */
+
+/* ============================================================
+   1. SCROLL INDICATOR (bottom of hero)
+   ============================================================ */
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--slate);
+  pointer-events: none;
+  z-index: 2;
+  animation: scrollIndicatorBounce 2.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+.hero-scroll-indicator::after {
+  content: '';
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(180deg, var(--slate-2), transparent);
+}
+@keyframes scrollIndicatorBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(6px); }
+}
+
+/* ============================================================
+   2. ENHANCED REVEAL (3D lift + scale)
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px) scale(0.96);
+  transition:
+    opacity 850ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ============================================================
+   3. SECTION EYEBROW LINE DRAW-IN
+   ============================================================ */
+.section-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--forest);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1) 250ms;
+}
+.reveal.in-view .section-eyebrow::before,
+.section-header.in-view .section-eyebrow::before {
+  transform: scaleX(1);
+}
+
+/* ============================================================
+   4. TRUST AVATAR STACK POP-IN
+   ============================================================ */
+.hero-2-avatars-stack img {
+  animation: avatarPopIn 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.hero-2-avatars-stack img:nth-child(1) { animation-delay: 900ms; }
+.hero-2-avatars-stack img:nth-child(2) { animation-delay: 1000ms; }
+.hero-2-avatars-stack img:nth-child(3) { animation-delay: 1100ms; }
+.hero-2-avatars-stack img:nth-child(4) { animation-delay: 1200ms; }
+
+@keyframes avatarPopIn {
+  0%   { opacity: 0; transform: scale(0) rotate(-30deg); }
+  60%  { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* ============================================================
+   5. MARQUEE EDGE FADES
+   ============================================================ */
+.marquee-wrap {
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+
+/* ============================================================
+   6. FEATURE CARD ICON POP-IN ON VIEW
+   ============================================================ */
+.feature-card-3.in-view .feature-icon-3 {
+  animation: featureIconPop 550ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+@keyframes featureIconPop {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+  70%  { opacity: 1; transform: scale(1.08) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* ============================================================
+   7. COMPARISON TABLE ROW STAGGER
+   ============================================================ */
+.comparison-table tbody tr {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition:
+    opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.comparison-wrap.in-view .comparison-table tbody tr {
+  opacity: 1;
+  transform: translateX(0);
+}
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(1) { transition-delay: 200ms; }
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(2) { transition-delay: 260ms; }
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(3) { transition-delay: 320ms; }
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(4) { transition-delay: 380ms; }
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(5) { transition-delay: 440ms; }
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(6) { transition-delay: 500ms; }
+.comparison-wrap.in-view .comparison-table tbody tr:nth-child(7) { transition-delay: 560ms; }
+
+/* ============================================================
+   8. DASHBOARD MOCK 3D REVEAL
+   ============================================================ */
+.dash-window {
+  transform: perspective(1400px) rotateX(8deg) scale(0.94);
+  transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center top;
+  will-change: transform;
+}
+.dash-preview.in-view .dash-window {
+  transform: perspective(1400px) rotateX(3deg) scale(1);
+}
+
+/* ============================================================
+   9. CTA GLOW PULSE
+   ============================================================ */
+@keyframes ctaGlowPulse {
+  0%, 100% { box-shadow: 0 12px 32px -8px rgba(20, 125, 90, 0.5); }
+  50%      { box-shadow: 0 16px 48px -4px rgba(20, 125, 90, 0.75); }
+}
+.cta-premium .btn-primary {
+  animation: ctaGlowPulse 3.2s ease-in-out infinite;
+}
+
+/* ============================================================
+   10. BUTTON SHINE SWEEP ON HOVER
+   ============================================================ */
+.hero-cta .btn-primary,
+.cta-premium .btn-primary,
+.pricing-card .btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.hero-cta .btn-primary::before,
+.cta-premium .btn-primary::before,
+.pricing-card .btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transition: left 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.hero-cta .btn-primary:hover::before,
+.cta-premium .btn-primary:hover::before,
+.pricing-card .btn-primary:hover::before {
+  left: 100%;
+}
+
+/* ============================================================
+   11. STAT STRIP UNDERLINE + COUNTER PULSE
+   ============================================================ */
+.stat-strip-item {
+  position: relative;
+}
+.stat-strip-item::before {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 40px;
+  height: 2px;
+  background: var(--forest);
+  border-radius: 1px;
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1) 400ms;
+}
+.stat-strip-item.in-view::before {
+  transform: translateX(-50%) scaleX(1);
+}
+
+@keyframes counterPulse {
+  0%   { opacity: 0; transform: scale(0.6); }
+  60%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.stat-strip-item.in-view .stat-strip-num {
+  animation: counterPulse 800ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+/* ============================================================
+   12. HERO SCROLL PARALLAX (driven by --hero-scroll from JS)
+   ============================================================ */
+.hero-2-content {
+  transform: translate3d(0, calc(var(--hero-scroll, 0) * -0.15px), 0);
+  will-change: transform;
+}
+
+/* ============================================================
+   13. EYEBROW PULSE RING (hero badge)
+   ============================================================ */
+.hero-eyebrow {
+  position: relative;
+}
+.hero-eyebrow::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1px solid rgba(20, 125, 90, 0.3);
+  animation: eyebrowPulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes eyebrowPulse {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.08); }
+}
+
+/* ============================================================
+   14. REDUCED MOTION (respects user preference)
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-indicator,
+  .hero-eyebrow::after,
+  .cta-premium .btn-primary,
+  .hero-2-avatars-stack img,
+  .feature-card-3.in-view .feature-icon-3,
+  .stat-strip-item.in-view .stat-strip-num {
+    animation: none !important;
+  }
+  .reveal,
+  .reveal.in-view,
+  .comparison-table tbody tr,
+  .comparison-wrap.in-view .comparison-table tbody tr,
+  .dash-window,
+  .dash-preview.in-view .dash-window {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .hero-2-content { transform: none !important; }
+  .stat-strip-item::before { transform: translateX(-50%) scaleX(1) !important; }
+  .section-eyebrow::before { transform: scaleX(1) !important; }
+}
+
+/* ============================================================
+   15. PRINT FALLBACK
+   ============================================================ */
+@media print {
+  .hero-scroll-indicator,
+  .hero-2-avatars-stack img,
+  .feature-icon-3,
+  .counter-number,
+  .stat-strip-num,
+  .cta-premium .btn-primary,
+  .hero-eyebrow::after {
+    animation: none !important;
+  }
+  .reveal,
+  .reveal.in-view,
+  .comparison-table tbody tr,
+  .dash-window,
+  .hero-2-content {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

@@ -31,6 +31,8 @@
 <script>
 window.ADMIN_READY.then(function () {
   if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.list('#notif-container', 5); }
   const U = window.AdminUtils;
   const c = document.getElementById("notif-container");
 

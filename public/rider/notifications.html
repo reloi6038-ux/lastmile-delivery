@@ -46,6 +46,8 @@
   <script>
     window.RIDER_READY.then(function () {
       if (!window.CURRENT_USER) return;
+
+  if (window.Skeletons) { window.Skeletons.list('#notif-container', 5); }
       const U = window.RiderUtils;
       const c = document.getElementById("notif-container");
 

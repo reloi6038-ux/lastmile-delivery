@@ -225,4 +225,74 @@
       }
     });
   }
+
+  // ==================== Password visibility toggle ====================
+  document.querySelectorAll('[data-toggle="password"]').forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const inputId = btn.dataset.toggle;
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      btn.classList.toggle("showing", isPassword);
+      btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+    });
+  });
+
+  // ==================== Password strength meter ====================
+  (function initPasswordMeter() {
+    const pwInput = document.getElementById("password");
+    const meter = document.getElementById("pw-meter");
+    const fill = document.getElementById("pw-meter-fill");
+    const label = document.getElementById("pw-meter-label");
+    if (!pwInput || !meter || !fill || !label) return;
+
+    // Only show meter on register pages (forms with terms checkbox)
+    const isRegister = document.getElementById("terms") !== null;
+    if (!isRegister) return;
+
+    function score(pw) {
+      let s = 0;
+      if (!pw) return 0;
+      if (pw.length >= 8) s++;
+      if (pw.length >= 12) s++;
+      if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+      if (/[0-9]/.test(pw)) s++;
+      if (/[^A-Za-z0-9]/.test(pw)) s++;
+      return Math.min(s, 4);
+    }
+
+    const LABELS = ["Too weak", "Weak", "Okay", "Good", "Strong"];
+    const COLORS = ["#D9534F", "#E9A23B", "#E9A23B", "#3B6EA5", "#10B981"];
+
+    pwInput.addEventListener("input", function () {
+      const pw = pwInput.value;
+      if (!pw) {
+        meter.classList.remove("visible");
+        return;
+      }
+      meter.classList.add("visible");
+      const s = score(pw);
+      fill.style.width = ((s + 1) * 20) + "%";
+      fill.style.background = COLORS[s];
+      label.textContent = LABELS[s];
+      label.style.color = COLORS[s];
+    });
+  })();
+
+  // ==================== Terms checkbox validation ====================
+  (function initTermsCheck() {
+    const forms = document.querySelectorAll("#register-vendor-form, #register-rider-form");
+    forms.forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        const terms = form.querySelector("#terms");
+        if (terms && !terms.checked) {
+          e.preventDefault();
+          window.UI.toast("Please accept the Terms and Privacy Policy to continue.", "error");
+          terms.focus();
+          return false;
+        }
+      }, true); // capture phase — runs BEFORE the existing submit handler
+    });
+  })();
 })();

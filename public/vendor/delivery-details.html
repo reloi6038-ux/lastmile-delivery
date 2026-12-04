@@ -171,30 +171,112 @@
 
       const paymentBtn = document.getElementById("payment-btn");
       if (paymentBtn) paymentBtn.addEventListener("click", function () {
-        const choice = window.prompt("Payment status: type 'paid' for paid on arrival, or 'disputed' if there's a discrepancy. Leave empty to cancel.");
-        if (!choice) return;
-        if (choice === "paid") {
+        const overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;background:rgba(16,29,44,0.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;";
+        overlay.innerHTML =
+          '<div style="background:#fff;padding:32px;border-radius:16px;max-width:460px;width:100%;box-shadow:0 20px 48px rgba(0,0,0,0.25);">' +
+            '<h3 style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px;">Record payment</h3>' +
+            '<p style="color:var(--slate);font-size:13.5px;margin-bottom:20px;line-height:1.5;">Confirm whether the delivery fee was collected on arrival.</p>' +
+            '<div id="payment-options" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">' +
+              '<button type="button" class="btn btn-primary" id="pay-paid" style="justify-content:flex-start;padding:14px 18px;">✓ Payment received</button>' +
+              '<button type="button" class="btn btn-outline" id="pay-disputed" style="justify-content:flex-start;padding:14px 18px;color:var(--red);border-color:var(--red);">⚠ Report a discrepancy</button>' +
+            '</div>' +
+            '<div id="payment-note-wrap" style="display:none;margin-bottom:18px;">' +
+              '<label class="form-label">Describe the discrepancy <span class="req">*</span></label>' +
+              '<textarea class="form-textarea" id="payment-note" placeholder="Min 10 characters — e.g. Rider claimed paid but I received nothing."></textarea>' +
+              '<div class="form-hint">This will be sent to admin for review.</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
+              '<button class="btn btn-ghost" id="payment-cancel">Cancel</button>' +
+              '<button class="btn btn-primary" id="payment-submit" style="display:none;">Submit dispute</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(overlay);
+
+        var mode = null;
+
+        overlay.querySelector("#pay-paid").addEventListener("click", function () {
+          if (!confirm("Confirm that you received the delivery fee?")) return;
           window.API.patch("/deliveries/" + id + "/payment", { status: "paid_on_arrival", notes: "" })
-            .then(function () { window.UI.toast("Payment recorded", "success"); setTimeout(function () { location.reload(); }, 800); })
+            .then(function () { window.UI.toast("Payment recorded", "success"); overlay.remove(); setTimeout(function () { location.reload(); }, 800); })
             .catch(function (err) { window.UI.toast(err.message, "error"); });
-        } else if (choice === "disputed") {
-          const notes = window.prompt("Describe the discrepancy (min 10 characters):");
-          if (!notes || notes.trim().length < 10) { window.UI.toast("Note required for disputes", "error"); return; }
-          window.API.patch("/deliveries/" + id + "/payment", { status: "disputed", notes: notes.trim() })
-            .then(function () { window.UI.toast("Dispute raised", "info"); setTimeout(function () { location.reload(); }, 800); })
+        });
+
+        overlay.querySelector("#pay-disputed").addEventListener("click", function () {
+          mode = "disputed";
+          overlay.querySelector("#payment-options").style.display = "none";
+          overlay.querySelector("#payment-note-wrap").style.display = "block";
+          overlay.querySelector("#payment-submit").style.display = "inline-flex";
+          overlay.querySelector("#payment-note").focus();
+        });
+
+        overlay.querySelector("#payment-cancel").addEventListener("click", function () { overlay.remove(); });
+
+        overlay.querySelector("#payment-submit").addEventListener("click", function () {
+          var notes = overlay.querySelector("#payment-note").value.trim();
+          if (notes.length < 10) { window.UI.toast("Note must be at least 10 characters", "error"); return; }
+          window.API.patch("/deliveries/" + id + "/payment", { status: "disputed", notes: notes })
+            .then(function () { window.UI.toast("Dispute raised — admin notified", "info"); overlay.remove(); setTimeout(function () { location.reload(); }, 800); })
             .catch(function (err) { window.UI.toast(err.message, "error"); });
-        }
+        });
       });
 
       const reviewBtn = document.getElementById("review-btn");
       if (reviewBtn) reviewBtn.addEventListener("click", function () {
-        const ratingStr = window.prompt("Rate the rider from 1 (worst) to 5 (best):");
-        const rating = parseInt(ratingStr, 10);
-        if (!rating || rating < 1 || rating > 5) { window.UI.toast("Rating must be 1–5", "error"); return; }
-        const feedback = window.prompt("Optional feedback:") || "";
-        window.API.post("/reviews", { deliveryId: id, rating: rating, feedback: feedback })
-          .then(function () { window.UI.toast("Review submitted", "success"); setTimeout(function () { location.reload(); }, 800); })
-          .catch(function (err) { window.UI.toast(err.message, "error"); });
+        const overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;background:rgba(16,29,44,0.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;";
+        overlay.innerHTML =
+          '<div style="background:#fff;padding:32px;border-radius:16px;max-width:460px;width:100%;box-shadow:0 20px 48px rgba(0,0,0,0.25);">' +
+            '<h3 style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px;">Rate this rider</h3>' +
+            '<p style="color:var(--slate);font-size:13.5px;margin-bottom:20px;line-height:1.5;">Your feedback helps other vendors choose good riders.</p>' +
+            '<div style="text-align:center;margin-bottom:20px;">' +
+              '<div id="star-picker" style="font-size:40px;letter-spacing:8px;color:var(--border-2);cursor:pointer;user-select:none;line-height:1;">' +
+                '<span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>' +
+              '</div>' +
+              '<div id="star-label" style="font-size:12px;color:var(--slate);margin-top:8px;font-weight:600;">Tap to rate</div>' +
+            '</div>' +
+            '<div class="form-group" style="margin-bottom:18px;">' +
+              '<label class="form-label">Feedback (optional)</label>' +
+              '<textarea class="form-textarea" id="review-feedback" placeholder="What went well or what could be better?" style="min-height:80px;"></textarea>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
+              '<button class="btn btn-ghost" id="review-cancel">Cancel</button>' +
+              '<button class="btn btn-primary" id="review-submit" disabled>Submit review</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(overlay);
+
+        var selectedRating = 0;
+        var labels = ["Terrible", "Poor", "Okay", "Good", "Excellent"];
+        var stars = overlay.querySelectorAll("#star-picker span");
+
+        function paint(n) {
+          stars.forEach(function (s, i) {
+            s.style.color = i < n ? "#E9A23B" : "var(--border-2)";
+            s.style.transform = i < n ? "scale(1.1)" : "scale(1)";
+            s.style.transition = "all 150ms";
+          });
+        }
+
+        stars.forEach(function (s) {
+          s.addEventListener("mouseenter", function () { paint(parseInt(s.dataset.val, 10)); });
+          s.addEventListener("click", function () {
+            selectedRating = parseInt(s.dataset.val, 10);
+            paint(selectedRating);
+            overlay.querySelector("#star-label").textContent = labels[selectedRating - 1];
+            overlay.querySelector("#review-submit").disabled = false;
+          });
+        });
+
+        overlay.addEventListener("mouseleave", function () { if (selectedRating) paint(selectedRating); });
+
+        overlay.querySelector("#review-cancel").addEventListener("click", function () { overlay.remove(); });
+        overlay.querySelector("#review-submit").addEventListener("click", function () {
+          var feedback = overlay.querySelector("#review-feedback").value.trim();
+          window.API.post("/reviews", { deliveryId: id, rating: selectedRating, feedback: feedback })
+            .then(function () { window.UI.toast("Review submitted", "success"); overlay.remove(); setTimeout(function () { location.reload(); }, 800); })
+            .catch(function (err) { window.UI.toast(err.message, "error"); });
+        });
       });
     });
   </script>

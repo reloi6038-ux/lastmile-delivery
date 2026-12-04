@@ -3,84 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create vendor account — Last Mile Delivery</title>
+  <title>Create vendor account — Last Mile</title>
+  <meta name="description" content="Create your free vendor account and start sending deliveries with verified riders.">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#147D5A">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/theme.css">
   <link rel="stylesheet" href="/assets/css/main.css">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#147D5A">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Last Mile">
+  <link rel="stylesheet" href="/assets/css/auth-premium.css">
 </head>
-<body class="auth-body">
-  <header class="auth-header">
-    <div class="container">
-      <a href="/" class="nav-brand"><img src="/assets/images/logo.svg" alt="">Last Mile</a>
-    </div>
-  </header>
+<body class="auth-shell-body">
+  <div class="auth-shell">
+    <aside class="auth-form-side">
+      <div class="auth-form-inner wide">
+        <a href="/" class="auth-logo">
+          <img src="/assets/images/logo.svg" alt="">
+          <span>Last Mile</span>
+        </a>
 
-  <main class="auth-main">
-    <div class="auth-card auth-card-lg">
-      <h1 class="auth-title">Create your vendor account.</h1>
-      <p class="auth-subtitle">Set up in under a minute. Start sending deliveries today.</p>
+        <h1 class="auth-heading">Create your vendor account.</h1>
+        <p class="auth-subheading">Set up in under a minute. No fees, no commitments.</p>
 
-      <form id="register-vendor-form" novalidate>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="fullName">Your name <span class="req">*</span></label>
-            <input class="form-input" id="fullName" type="text" autocomplete="name" required>
-            <div class="form-error" id="fullName-error"></div>
+        <form id="register-vendor-form" novalidate>
+          <div class="auth-field-row">
+            <div class="auth-field">
+              <label class="auth-label" for="fullName">Your name <span class="req">*</span></label>
+              <input class="auth-input" id="fullName" type="text" autocomplete="name" placeholder="Jane Doe" required>
+              <div class="auth-error" id="fullName-error"></div>
+            </div>
+            <div class="auth-field">
+              <label class="auth-label" for="phone">Phone</label>
+              <input class="auth-input" id="phone" type="tel" autocomplete="tel" placeholder="+2348012345678">
+              <div class="auth-error" id="phone-error"></div>
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="phone">Phone</label>
-            <input class="form-input" id="phone" type="tel" autocomplete="tel" placeholder="+2348012345678">
-            <div class="form-error" id="phone-error"></div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="businessName">Business name <span class="req">*</span></label>
+            <input class="auth-input" id="businessName" type="text" placeholder="e.g. Threads by Adaeze" required>
+            <div class="auth-hint">This is what your buyers and riders will see.</div>
+            <div class="auth-error" id="businessName-error"></div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="email">Email <span class="req">*</span></label>
+            <input class="auth-input" id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <div class="auth-error" id="email-error"></div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="password">Password <span class="req">*</span></label>
+            <div class="auth-password-wrap">
+              <input class="auth-input" id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+              <button type="button" class="auth-eye" data-toggle="password" aria-label="Show password">
+                <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+            <div class="pw-meter" id="pw-meter">
+              <div class="pw-meter-bar"><div class="pw-meter-fill" id="pw-meter-fill"></div></div>
+              <div class="pw-meter-label" id="pw-meter-label">Password strength</div>
+            </div>
+            <div class="auth-error" id="password-error"></div>
+          </div>
+
+          <div class="auth-checkbox-row">
+            <input type="checkbox" id="terms" required>
+            <label for="terms">I agree to the <a href="/pages/terms" target="_blank">Terms</a> and <a href="/pages/privacy" target="_blank">Privacy Policy</a>.</label>
+          </div>
+
+          <button class="auth-submit" type="submit" id="submit-btn">Create account</button>
+        </form>
+
+        <div class="auth-divider">Already have an account?</div>
+        <div style="text-align: center; font-size: 14px; color: var(--slate);">
+          <a href="/pages/login" style="color: var(--forest); font-weight: 600; text-decoration: none;">Log in</a>
+          <span style="color: var(--slate-2); margin: 0 8px;">·</span>
+          <a href="/pages/register-rider" style="color: var(--slate); text-decoration: none;">Registering as a rider?</a>
+        </div>
+
+        <div class="auth-footer">
+          <a href="/pages/privacy">Privacy</a>
+          <a href="/pages/terms">Terms</a>
+          <a href="/pages/faq">Help</a>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="auth-visual-side" aria-hidden="true">
+      <div class="auth-visual-content">
+        <span class="auth-visual-eyebrow">Free for vendors</span>
+        <h2 class="auth-visual-title">Run your delivery<br>operation like a pro.</h2>
+        <p class="auth-visual-sub">Every delivery tracked from pickup to confirmation. No more guesswork, no more lost packages.</p>
+
+        <ul class="auth-visual-bullets">
+          <li>Zero platform fees — 100% of the delivery fee goes to the rider</li>
+          <li>Assign, track, confirm, and rate — all in one dashboard</li>
+          <li>Full delivery history with CSV export for your records</li>
+        </ul>
+
+        <div class="auth-visual-testimonial">
+          <div class="auth-visual-stars">★★★★★</div>
+          <p class="auth-visual-quote">"I used to lose one or two packages a month. Now I have proof for every delivery and disputes dropped to zero."</p>
+          <div class="auth-visual-author">
+            <img src="https://i.pravatar.cc/80?img=32" alt="" width="34" height="34" loading="lazy">
+            <div>
+              <div class="auth-visual-author-name">Bola A.</div>
+              <div class="auth-visual-author-role">Owner, Bola Beauty Co. · Lekki</div>
+            </div>
           </div>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="businessName">Business name <span class="req">*</span></label>
-          <input class="form-input" id="businessName" type="text" required>
-          <div class="form-error" id="businessName-error"></div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="email">Email <span class="req">*</span></label>
-          <input class="form-input" id="email" type="email" autocomplete="email" required>
-          <div class="form-error" id="email-error"></div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="password">Password <span class="req">*</span></label>
-          <input class="form-input" id="password" type="password" autocomplete="new-password" required>
-          <div class="form-hint">Minimum 8 characters.</div>
-          <div class="form-error" id="password-error"></div>
-        </div>
-
-        <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
-      </form>
-
-      <div class="auth-divider">Or</div>
-
-      <div class="text-center">
-        <p class="text-sm text-slate mb-4">Already have an account?</p>
-        <a href="/pages/login" class="btn btn-outline btn-sm">Log in</a>
       </div>
-
-      <div class="text-center mt-6">
-        <a href="/pages/register-rider" class="text-sm text-slate">Registering as a rider instead?</a>
-      </div>
-    </div>
-  </main>
+    </aside>
+  </div>
 
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/validators.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/pwa.js"></script>
 </body>
 </html>
